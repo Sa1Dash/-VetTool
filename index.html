@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetDesk — Клинический воркспейс ветеринара</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #07050d;
+      --glass: rgba(18, 14, 30, 0.72);
+      --border: rgba(196, 112, 255, 0.22);
+      --border-strong: rgba(196, 112, 255, 0.44);
+      --accent: #b46cff;
+      --text: #f3f0fa;
+      --muted: #b8b0cc;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse 900px 540px at 12% 8%, rgba(148, 38, 224, 0.22), transparent 68%),
+        radial-gradient(ellipse 760px 480px at 90% 14%, rgba(196, 112, 255, 0.12), transparent 70%),
+        radial-gradient(ellipse 840px 560px at 50% 95%, rgba(82, 18, 138, 0.24), transparent 72%);
+      background-attachment: fixed;
+    }
+    .font-display { font-family: 'Manrope', 'Inter', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .glass-panel {
+      background: radial-gradient(420px 180px at 0% 0%, rgba(180, 108, 255, 0.12), transparent 70%), var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(4, 2, 10, 0.45);
+      min-width: 0;
+    }
+    .glass-input {
+      width: 100%;
+      min-width: 0;
+      background: rgba(9, 7, 16, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .glass-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 108, 255, 0.18);
+    }
+    .dose-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+      gap: 20px;
+      align-items: start;
+      min-width: 0;
+    }
+    .params-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+    .field-row, .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    @media (max-width: 1024px) { .dose-layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) { .field-row, .field-pair { grid-template-columns: minmax(0, 1fr); } }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      padding: 11px 14px; border-radius: 13px; border: 1px solid transparent;
+      color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(180, 108, 255, 0.09); }
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.26), rgba(91, 33, 182, 0.22));
+      border-color: var(--border-strong);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff;
+      border: 1px solid rgba(233, 213, 255, 0.35); border-radius: 12px;
+      padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary {
+      background: rgba(25, 19, 42, 0.78); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; font-size: 13.5px; font-weight: 500; cursor: pointer;
+    }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(18, 14, 30, 0.65); color: var(--muted); font-size: 12.5px; cursor: pointer;
+    }
+    .chip.active, .chip:hover { color: #fff; border-color: var(--accent); background: rgba(168, 85, 247, 0.24); }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60; padding: 12px 16px;
+      border-radius: 14px; background: rgba(26, 18, 46, 0.95); border: 1px solid var(--border-strong);
+      color: #fff; font-size: 13.5px; opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4 lg:p-5 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[#0b0815]/80 backdrop-blur-xl z-20">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="font-display font-bold text-lg leading-none">VetDesk</div>
+          <div class="text-xs text-[var(--muted)] mt-1">Режимы по видам и схемам</div>
+        </div>
+        <span class="font-mono-num text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200">v2.0</span>
+      </div>
+
+      <nav class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5" role="tablist">
+        <button class="nav-btn active" data-tab="dose" role="tab">01 · VetDose &amp; Режимы</button>
+        <button class="nav-btn" data-tab="anamnesis" role="tab">02 · Анамнез</button>
+        <button class="nav-btn" data-tab="patients" role="tab">
+          <span>03 · Учёт больных</span>
+          <span id="patients-count-badge" class="ml-auto font-mono-num text-[11px] px-2 py-0.5 rounded-full bg-white/10">0</span>
+        </button>
+        <button class="nav-btn" data-tab="checklist" role="tab">04 · Чек-листы и лог</button>
+      </nav>
+
+      <div class="hidden lg:flex flex-col gap-2 mt-auto glass-panel rounded-2xl p-3.5 text-xs">
+        <div class="flex justify-between text-[var(--muted)]"><span>База</span><span id="db-source-label" class="text-teal-300 font-mono-num">drugs.json</span></div>
+        <div class="flex justify-between text-[var(--muted)]"><span>Пациентов</span><span id="sidebar-total" class="text-white font-mono-num">0</span></div>
+        <div class="flex justify-between text-[var(--muted)]"><span>На карантине</span><span id="sidebar-quarantine" class="text-amber-300 font-mono-num">0</span></div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <header class="glass-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 id="view-title" class="font-display text-xl sm:text-2xl font-bold">VetDose &amp; Режимы</h1>
+          <p id="view-subtitle" class="text-sm text-[var(--muted)] mt-0.5">Индивидуальные схемы дозирования и карантина по виду животного и показанию.</p>
+        </div>
+        <span class="text-xs font-mono-num px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 shrink-0">Черновик · сверяйте с инструкцией</span>
+      </header>
+
+      <section id="tab-dose" class="tab-panel space-y-5">
+        <div class="dose-layout">
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="font-display font-semibold text-base">Справочник препаратов</h2>
+                <span id="drug-count-badge" class="font-mono-num text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/35">0</span>
+              </div>
+              <button id="toggle-add-drug" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">+ Свой режим/препарат</button>
+            </div>
+
+            <form id="custom-drug-form" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-purple-500/[0.08] border border-purple-400/25">
+              <input id="cd-name" type="text" required placeholder="Название препарата" class="glass-input !py-2 text-xs sm:col-span-2" />
+              <select id="cd-category" class="glass-input !py-2 text-xs">
+                <option value="Антибиотики">Антибиотики</option>
+                <option value="Мастит и вымя">Мастит и вымя</option>
+                <option value="Противопаразитарные">Противопаразитарные</option>
+                <option value="НПВС и анальгетики">НПВС и анальгетики</option>
+                <option value="Гормоны и воспроизводство">Гормоны и воспроизводство</option>
+                <option value="Витамины и метаболические">Витамины и метаболические</option>
+                <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
+              </select>
+              <select id="cd-species" class="glass-input !py-2 text-xs">
+                <option value="КРС">КРС</option>
+                <option value="МРС">МРС</option>
+                <option value="Свиньи">Свиньи</option>
+                <option value="Лошади">Лошади</option>
+                <option value="Собаки/Кошки">Собаки/Кошки</option>
+              </select>
+              <input id="cd-indication" type="text" placeholder="Показание / схема (напр. Острый мастит)" class="glass-input !py-2 text-xs" />
+              <input id="cd-route" type="text" placeholder="Путь (в/м, п/к, интрацистернально)" value="в/м" class="glass-input !py-2 text-xs" />
+              <input id="cd-dose" type="number" step="0.001" required placeholder="Значение дозы" class="glass-input !py-2 text-xs font-mono-num" />
+              <select id="cd-unit" class="glass-input !py-2 text-xs">
+                <option value="mg_per_kg">мг/кг</option>
+                <option value="ml_per_10kg">мл / 10 кг</option>
+                <option value="fixed_ml">мл на голову (фикс.)</option>
+                <option value="syringe_per_quarter">шприцев на долю</option>
+                <option value="units_per_kg">МЕ/кг</option>
+              </select>
+              <input id="cd-conc" type="number" step="0.01" required placeholder="Концентрация (мг/мл или МЕ/мл)" class="glass-input !py-2 text-xs font-mono-num" />
+              <input id="cd-meat" type="number" min="0" value="0" placeholder="Мясо (дн.)" class="glass-input !py-2 text-xs font-mono-num" />
+              <input id="cd-milk" type="number" min="0" value="0" placeholder="Молоко (дн.)" class="glass-input !py-2 text-xs font-mono-num" />
+              <div class="sm:col-span-2 flex justify-end gap-2">
+                <button id="cancel-add-drug" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">Отмена</button>
+                <button type="submit" class="btn-primary !py-1.5 !px-3 text-xs">Сохранить</button>
+              </div>
+            </form>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="drug-search" type="search" class="glass-input" placeholder="Поиск по названию, ДВ, виду, мастит..." />
+              <select id="drug-category-select" class="glass-input sm:w-56 shrink-0">
+                <option value="all">Все категории</option>
+                <option value="Антибиотики">Антибиотики</option>
+                <option value="Мастит и вымя">Мастит и вымя</option>
+                <option value="Противопаразитарные">Противопаразитарные</option>
+                <option value="НПВС и анальгетики">НПВС и анальгетики</option>
+                <option value="Гормоны и воспроизводство">Гормоны и воспроизводство</option>
+                <option value="Витамины и метаболические">Витамины и метаболические</option>
+                <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
+              </select>
+            </div>
+
+            <div id="drug-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="space-y-5 min-w-0">
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+              <h2 class="font-display font-semibold text-base">Индивидуальный режим и параметры</h2>
+              <div class="params-grid">
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-species">Вид животного</label>
+                    <select id="calc-species" class="glass-input"></select>
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-regimen">Схема / показание</label>
+                    <select id="calc-regimen" class="glass-input"></select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-date">Дата обработки</label>
+                    <input id="calc-date" type="date" class="glass-input font-mono-num" />
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-weight">Масса (кг)</label>
+                    <input id="calc-weight" type="number" min="0.1" step="0.5" value="500" class="glass-input font-mono-num" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label id="lbl-dose" class="text-xs text-[var(--muted)]" for="calc-dose">Доза (мг/кг)</label>
+                    <input id="calc-dose" type="number" min="0" step="0.01" value="15" class="glass-input font-mono-num" />
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-conc">Концентрация (мг/мл)</label>
+                    <input id="calc-conc" type="number" min="0.01" step="0.1" value="150" class="glass-input font-mono-num" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-meat">Карантин: мясо (дн.)</label>
+                    <input id="calc-meat" type="number" min="0" step="1" value="28" class="glass-input font-mono-num" />
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-milk">Карантин: молоко (дн.)</label>
+                    <input id="calc-milk" type="number" min="0" step="1" value="4" class="glass-input font-mono-num" />
+                  </div>
+                </div>
+                <p id="regimen-note" class="text-xs text-purple-200/85 bg-purple-500/10 border border-purple-400/20 rounded-xl p-2.5 hidden"></p>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display font-semibold text-base">Результат</h2>
+                <span id="calc-drug-label" class="text-xs font-mono-num text-purple-200 truncate">—</span>
+              </div>
+              <div class="field-pair">
+                <div class="rounded-xl p-3.5 bg-purple-500/12 border border-purple-400/25">
+                  <div class="text-xs text-[var(--muted)]">Объём / доза</div>
+                  <div id="res-volume" class="font-mono-num text-2xl font-bold text-white mt-1">0.00 мл</div>
+                  <div id="res-route" class="font-mono-num text-[11px] text-purple-200/80 mt-0.5">в/м · каждые 48ч</div>
+                </div>
+                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)]">
+                  <div class="text-xs text-[var(--muted)]">Карантин (мясо / молоко)</div>
+                  <div id="res-meat" class="font-mono-num text-sm font-semibold text-amber-200 mt-1">Мясо: —</div>
+                  <div id="res-milk" class="font-mono-num text-sm font-semibold text-teal-200 mt-0.5">Молоко: —</div>
+                </div>
+              </div>
+              <textarea id="calc-log-preview" rows="4" readonly class="glass-input font-mono-num text-xs"></textarea>
+              <button id="copy-dose-log" type="button" class="btn-primary w-full">Копировать для журнала</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-anamnesis" class="tab-panel hidden glass-panel rounded-2xl p-5 space-y-4">
+        <h2 class="font-display font-semibold text-base">Быстрый анамнез</h2>
+        <div class="field-row">
+          <input id="an-id" class="glass-input" value="RU-4082 (Зорька)" placeholder="Бирка / ID" />
+          <input id="an-dx" class="glass-input" value="Острый мастит (предв.)" placeholder="Диагноз" />
+        </div>
+        <textarea id="an-notes" rows="4" class="glass-input">Т 39.8°C, отёк задней доли вымени. Сверено по инструкции.</textarea>
+        <button id="copy-an" type="button" class="btn-primary">Копировать карточку</button>
+      </section>
+
+      <section id="tab-patients" class="tab-panel hidden glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="font-display font-semibold text-base">Учёт больных</h2>
+          <button id="export-json" type="button" class="btn-secondary text-xs">JSON Бэкап</button>
+        </div>
+        <div id="patients-list" class="space-y-2 text-sm"></div>
+      </section>
+
+      <section id="tab-checklist" class="tab-panel hidden glass-panel rounded-2xl p-5 space-y-3">
+        <h2 class="font-display font-semibold text-base">Чек-лист смены</h2>
+        <div id="checklist-box" class="space-y-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const UNIT_LABELS = {
+        mg_per_kg: 'мг/кг',
+        ml_per_10kg: 'мл / 10 кг',
+        fixed_ml: 'мл на голову',
+        syringe_per_quarter: 'шприцев на долю',
+        units_per_kg: 'МЕ/кг',
+      };
+      const todayIso = () => new Date().toISOString().slice(0, 10);
+      const addDaysIso = (iso, d) => {
+        const dt = new Date(`${iso || todayIso()}T00:00:00`);
+        dt.setDate(dt.getDate() + (Number(d) || 0));
+        return dt.toISOString().slice(0, 10);
+      };
+      const toastEl = document.getElementById('toast');
+      const showToast = (msg) => {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2000);
+      };
+
+      const KEYS = {
+        customDrugs: 'vetdesk_custom_regimen_drugs_v2',
+        patients: 'vetdesk_patients_v1',
+        checklist: 'vetdesk_checklist_v1',
+      };
+      const load = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
+      const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+      let customDrugs = load(KEYS.customDrugs, []);
+      let allDrugs = [];
+      let selectedDrug = null;
+      let activeCategory = 'all';
+
+      const patients = load(KEYS.patients, [
+        { tag: 'RU-4082 (Зорька)', species: 'КРС', diagnosis: 'Острый мастит', status: 'treating' },
+        { tag: 'RU-1190', species: 'КРС', diagnosis: 'Карантин', status: 'quarantine' },
+      ]);
+      let checklist = load(KEYS.checklist, [
+        { text: 'Проверить сроки ожидания по молоку/мясу', done: false },
+        { text: 'Сдать пробы / проконтролировать вымя', done: false },
+        { text: 'Стерильные иглы и антисептика', done: true },
+      ]);
+
+      // Tabs
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${btn.dataset.tab}`));
+        });
+      });
+
+      const el = (id) => document.getElementById(id);
+      el('calc-date').value = todayIso();
+
+      async function initDrugs() {
+        let baseDrugs = [];
+        try {
+          const res = await fetch('./drugs.json', { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            baseDrugs = Array.isArray(json.drugs) ? json.drugs : [];
+            el('db-source-label').textContent = 'drugs.json OK';
+          }
+        } catch {
+          el('db-source-label').textContent = 'offline fallback';
+        }
+        allDrugs = [...customDrugs, ...baseDrugs];
+        selectedDrug = allDrugs[0] || null;
+        renderDrugs();
+        syncSpeciesOptions();
+      }
+
+      function renderDrugs() {
+        const q = el('drug-search').value.trim().toLowerCase();
+        const filtered = allDrugs.filter((d) => {
+          const okCat = activeCategory === 'all' || d.category === activeCategory;
+          const regText = (d.regimens || []).map((r) => `${r.species} ${r.indication} ${r.route}`).join(' ');
+          const okQ = !q || `${d.name} ${d.active} ${d.indication} ${d.category} ${regText}`.toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+        el('drug-count-badge').textContent = `${filtered.length}/${allDrugs.length}`;
+        el('drug-presets').innerHTML = filtered.map((d) => {
+          const active = selectedDrug && d.id === selectedDrug.id;
+          const speciesList = [...new Set((d.regimens || []).map((r) => r.species))].join(', ');
+          return `
+            <button type="button" data-id="${d.id}" class="text-left p-3 rounded-xl border transition ${
+              active ? 'bg-purple-500/20 border-purple-300/60 text-white' : 'bg-white/[0.03] border-[var(--border)] text-[var(--muted)] hover:text-white'
+            }">
+              <div class="font-semibold text-sm text-white">${d.name}</div>
+              <div class="text-[11px] opacity-80 mt-0.5">${d.category} · ${(d.regimens || []).length} схем</div>
+              <div class="text-[10.5px] opacity-65 mt-0.5 truncate">${speciesList}</div>
+            </button>
+          `;
+        }).join('') || '<div class="text-xs text-[var(--muted)] col-span-2 py-4 text-center">Не найдено</div>';
+
+        el('drug-presets').querySelectorAll('[data-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDrug = allDrugs.find((x) => x.id === btn.dataset.id) || selectedDrug;
+            renderDrugs();
+            syncSpeciesOptions();
+          });
+        });
+      }
+
+      function syncSpeciesOptions() {
+        if (!selectedDrug) return;
+        const species = [...new Set((selectedDrug.regimens || []).map((r) => r.species))];
+        const sel = el('calc-species');
+        sel.innerHTML = species.map((s) => `<option value="${s}">${s}</option>`).join('');
+        syncRegimenOptions();
+      }
+
+      function syncRegimenOptions() {
+        if (!selectedDrug) return;
+        const sp = el('calc-species').value;
+        const regs = (selectedDrug.regimens || []).filter((r) => r.species === sp);
+        const rSel = el('calc-regimen');
+        rSel.innerHTML = regs.map((r, i) => `<option value="${i}">${r.indication} (${r.route})</option>`).join('');
+        applyRegimen();
+      }
+
+      function applyRegimen() {
+        if (!selectedDrug) return;
+        const sp = el('calc-species').value;
+        const regs = (selectedDrug.regimens || []).filter((r) => r.species === sp);
+        const r = regs[Number(el('calc-regimen').value) || 0] || regs[0];
+        if (!r) return;
+        el('lbl-dose').textContent = `Доза (${UNIT_LABELS[r.doseUnit] || r.doseUnit})`;
+        el('calc-dose').value = r.doseValue;
+        el('calc-conc').value = selectedDrug.concMgMl || 1;
+        el('calc-meat').value = r.meatDays ?? 0;
+        el('calc-milk').value = r.milkDays ?? 0;
+        const noteEl = el('regimen-note');
+        if (r.note) {
+          noteEl.textContent = r.note;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+        calc(r);
+      }
+
+      function calc(regOverride) {
+        if (!selectedDrug) return;
+        const sp = el('calc-species').value;
+        const regs = (selectedDrug.regimens || []).filter((r) => r.species === sp);
+        const r = regOverride || regs[Number(el('calc-regimen').value) || 0] || {};
+        const weight = Math.max(0, Number(el('calc-weight').value) || 0);
+        const doseVal = Math.max(0, Number(el('calc-dose').value) || 0);
+        const conc = Math.max(0.01, Number(el('calc-conc').value) || 1);
+        const meatDays = Math.max(0, Number(el('calc-meat').value) || 0);
+        const milkDays = Math.max(0, Number(el('calc-milk').value) || 0);
+        const dateVal = el('calc-date').value || todayIso();
+
+        let summary = '0.00 мл';
+        if (r.doseUnit === 'mg_per_kg') summary = `${((weight * doseVal) / conc).toFixed(2)} мл`;
+        else if (r.doseUnit === 'ml_per_10kg') summary = `${((weight / 10) * doseVal).toFixed(2)} мл`;
+        else if (r.doseUnit === 'fixed_ml') summary = `${doseVal.toFixed(2)} мл`;
+        else if (r.doseUnit === 'syringe_per_quarter') summary = `${doseVal} шприц(а) на долю`;
+        else if (r.doseUnit === 'units_per_kg') summary = `${((weight * doseVal) / conc).toFixed(2)} мл`;
+
+        const meatDate = meatDays ? addDaysIso(dateVal, meatDays) : 'нет';
+        const milkDate = milkDays ? addDaysIso(dateVal, milkDays) : 'нет';
+        el('calc-drug-label').textContent = `${selectedDrug.name} · ${sp}`;
+        el('res-volume').textContent = summary;
+        el('res-route').textContent = `${r.route || 'в/м'} · интервал ${r.intervalHours || 0}ч`;
+        el('res-meat').textContent = `Мясо: ${meatDate} (${meatDays} дн.)`;
+        el('res-milk').textContent = `Молоко: ${milkDate} (${milkDays} дн.)`;
+        el('calc-log-preview').value = `[${dateVal}] ${sp} (${weight} кг) — ${selectedDrug.name} | ${r.indication || ''}\nДоза: ${summary} (${r.route || ''}) | Мясо: ${meatDate}, Молоко: ${milkDate}`;
+      }
+
+      el('drug-search').addEventListener('input', renderDrugs);
+      el('drug-category-select').addEventListener('change', (e) => { activeCategory = e.target.value; renderDrugs(); });
+      el('calc-species').addEventListener('change', syncRegimenOptions);
+      el('calc-regimen').addEventListener('change', applyRegimen);
+      ['calc-date', 'calc-weight', 'calc-dose', 'calc-conc', 'calc-meat', 'calc-milk'].forEach((id) => el(id).addEventListener('input', () => calc()));
+
+      el('toggle-add-drug').addEventListener('click', () => el('custom-drug-form').classList.toggle('hidden'));
+      el('cancel-add-drug').addEventListener('click', () => el('custom-drug-form').classList.add('hidden'));
+      el('custom-drug-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = {
+          id: `custom-${Date.now()}`,
+          category: el('cd-category').value,
+          name: el('cd-name').value.trim(),
+          active: 'Пользовательский',
+          indication: el('cd-indication').value.trim() || 'Своя схема',
+          concMgMl: Number(el('cd-conc').value) || 1,
+          bottleMl: 100,
+          regimens: [{
+            species: el('cd-species').value,
+            indication: el('cd-indication').value.trim() || 'Своя схема',
+            route: el('cd-route').value.trim() || 'в/м',
+            doseValue: Number(el('cd-dose').value) || 0,
+            doseUnit: el('cd-unit').value,
+            intervalHours: 24,
+            meatDays: Number(el('cd-meat').value) || 0,
+            milkDays: Number(el('cd-milk').value) || 0,
+            note: 'Добавлено вручную',
+          }],
+        };
+        customDrugs = [item, ...customDrugs];
+        save(KEYS.customDrugs, customDrugs);
+        initDrugs();
+        e.target.reset();
+        el('custom-drug-form').classList.add('hidden');
+        showToast('Режим сохранён в localStorage');
+      });
+
+      el('copy-dose-log').addEventListener('click', () => {
+        navigator.clipboard?.writeText(el('calc-log-preview').value);
+        showToast('Скопировано');
+      });
+      el('copy-an').addEventListener('click', () => {
+        navigator.clipboard?.writeText(`${el('an-id').value} | ${el('an-dx').value}\n${el('an-notes').value}`);
+        showToast('Анамнез скопирован');
+      });
+      el('export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ patients, checklist, customDrugs }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `vetdesk-backup-${todayIso()}.json`;
+        a.click();
+      });
+
+      el('patients-count-badge').textContent = String(patients.length);
+      el('sidebar-total').textContent = String(patients.length);
+      el('sidebar-quarantine').textContent = String(patients.filter((p) => p.status === 'quarantine').length);
+      el('patients-list').innerHTML = patients.map((p) => `<div class="p-3 rounded-xl bg-white/[0.03] border border-[var(--border)] flex justify-between"><span><b>${p.tag}</b> · ${p.species} — ${p.diagnosis}</span><span class="font-mono-num text-xs text-purple-200">${p.status}</span></div>`).join('');
+
+      function renderChecklist() {
+        el('checklist-box').innerHTML = checklist.map((c, i) => `<label class="flex gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-[var(--border)] cursor-pointer"><input type="checkbox" ${c.done ? 'checked' : ''} data-i="${i}" class="accent-purple-500" /><span class="${c.done ? 'line-through text-[var(--muted)]' : ''}">${c.text}</span></label>`).join('');
+        el('checklist-box').querySelectorAll('input').forEach((cb) => cb.addEventListener('change', () => {
+          checklist[Number(cb.dataset.i)].done = cb.checked;
+          save(KEYS.checklist, checklist);
+          renderChecklist();
+        }));
+      }
+      renderChecklist();
+      initDrugs();
+    })();
+  </script>
+</body>
+</html>

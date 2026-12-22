@@ -1,0 +1,724 @@
+{
+  "meta": {
+    "app": "VetDesk",
+    "version": "2.0-regimens",
+    "disclaimer": "Справочные черновые значения для учёбы и журналов. Всегда сверяйте дозы, кратность и сроки ожидания с официальной инструкцией."
+  },
+  "drugs": [
+    {
+      "id": "amox-15",
+      "category": "Антибиотики",
+      "name": "Амоксициллин LA 15%",
+      "active": "Амоксициллина тригидрат",
+      "indication": "Респираторные, ЖКТ, маститы (вспомогательно), раны",
+      "concMgMl": 150,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 15,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 48,
+          "meatDays": 28,
+          "milkDays": 4,
+          "note": "Не более 20 мл в одну точку укола."
+        },
+        {
+          "species": "МРС",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 15,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 48,
+          "meatDays": 28,
+          "milkDays": 4,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 15,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 48,
+          "meatDays": 28,
+          "milkDays": 0,
+          "note": "Не более 15 мл в одну точку."
+        }
+      ]
+    },
+    {
+      "id": "ceft-5",
+      "category": "Антибиотики",
+      "name": "Цефтиофур (Эксенел / Цефтонит)",
+      "active": "Цефтиофура гидрохлорид",
+      "indication": "Метриты, пододерматиты, респираторные",
+      "concMgMl": 50,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Респираторные / копыта (п/к)",
+          "route": "п/к",
+          "doseValue": 1,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 8,
+          "milkDays": 0,
+          "note": "По молоку обычно 0 ч при соблюдении инструкции."
+        },
+        {
+          "species": "КРС",
+          "indication": "Острый метрит (п/к)",
+          "route": "п/к",
+          "doseValue": 2.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 8,
+          "milkDays": 0,
+          "note": "Курс 3–5 дней по протоколу."
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Респираторные (в/м)",
+          "route": "в/м",
+          "doseValue": 3,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 5,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "marbo-10",
+      "category": "Антибиотики",
+      "name": "Марбофлоксацин 10% (Марбоцил)",
+      "active": "Марбофлоксацин",
+      "indication": "Острый мастит, респираторные болезни",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Острый мастит / респираторные (в/м, п/к, в/в)",
+          "route": "в/м / п/к / в/в",
+          "doseValue": 2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 6,
+          "milkDays": 2,
+          "note": "Применять по показаниям / чувствительности."
+        },
+        {
+          "species": "Свиньи",
+          "indication": "ММА / респираторные (в/м)",
+          "route": "в/м",
+          "doseValue": 2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 4,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "oxy-20",
+      "category": "Антибиотики",
+      "name": "Окситетрациклин 200 (Нитокс 200) LA",
+      "active": "Окситетрациклина дигидрат",
+      "indication": "Бактериальные инфекции, копытная гниль",
+      "concMgMl": 200,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Пролонгированная доза (в/м глубоко)",
+          "route": "в/м глубоко",
+          "doseValue": 20,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 72,
+          "meatDays": 28,
+          "milkDays": 7,
+          "note": "Не более 20 мл в одну точку."
+        },
+        {
+          "species": "МРС",
+          "indication": "Пролонгированная доза (в/м)",
+          "route": "в/м",
+          "doseValue": 20,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 72,
+          "meatDays": 28,
+          "milkDays": 7,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Пролонгированная доза (в/м)",
+          "route": "в/м",
+          "doseValue": 20,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 72,
+          "meatDays": 21,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "tylosin-200",
+      "category": "Антибиотики",
+      "name": "Тилозин 200 (Фармазин 200)",
+      "active": "Тилозина тартрат",
+      "indication": "Бронхопневмония, артриты, метриты",
+      "concMgMl": 200,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 8,
+          "milkDays": 4,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 8,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "gent-4",
+      "category": "Антибиотики",
+      "name": "Гентамицин 4%",
+      "active": "Гентамицина сульфат",
+      "indication": "Грамотрицательные инфекции, эндометриты",
+      "concMgMl": 40,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Системно (в/м / п/к)",
+          "route": "в/м / п/к",
+          "doseValue": 4,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 21,
+          "milkDays": 3,
+          "note": "Контроль функции почек."
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "Системно (в/м / п/к)",
+          "route": "в/м / п/к",
+          "doseValue": 4,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 12,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": "Курс по назначению врача."
+        }
+      ]
+    },
+    {
+      "id": "flor-30",
+      "category": "Антибиотики",
+      "name": "Флорфеникол 30% (Флорон / Нуфлор)",
+      "active": "Флорфеникол",
+      "indication": "Бронхопневмонии, инфекции копыт",
+      "concMgMl": 300,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Однократно (п/к) / 48ч (в/м)",
+          "route": "в/м / п/к",
+          "doseValue": 20,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 48,
+          "meatDays": 34,
+          "milkDays": 0,
+          "note": "Не применять дойным коровам, чьё молоко идёт в пищу."
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Двукратно (в/м)",
+          "route": "в/м",
+          "doseValue": 15,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 48,
+          "meatDays": 18,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "mast-lac-cef",
+      "category": "Мастит и вымя",
+      "name": "Цефаперазон / Преднизолон (интрацистернально, лактация)",
+      "active": "Цефаперазон + преднизолон (шприц-дозатор)",
+      "indication": "Острый и подострый мастит в период лактации",
+      "concMgMl": 1,
+      "bottleMl": 10,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "По 1 шприцу в поражённую долю (лактация)",
+          "route": "интрацистернально",
+          "doseValue": 1,
+          "doseUnit": "syringe_per_quarter",
+          "intervalHours": 24,
+          "meatDays": 2,
+          "milkDays": 3,
+          "note": "После полного сдаивания и обработки соска."
+        }
+      ]
+    },
+    {
+      "id": "mast-dry-clox",
+      "category": "Мастит и вымя",
+      "name": "Клоксациллин пролонгированный (сухостой)",
+      "active": "Клоксациллина бензатин (шприц-дозатор)",
+      "indication": "Терапия и профилактика мастита при запуске",
+      "concMgMl": 1,
+      "bottleMl": 10,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "По 1 шприцу в каждую долю при запуске",
+          "route": "интрацистернально",
+          "doseValue": 1,
+          "doseUnit": "syringe_per_quarter",
+          "intervalHours": 0,
+          "meatDays": 28,
+          "milkDays": 0,
+          "note": "Только сухостойным коровам."
+        }
+      ]
+    },
+    {
+      "id": "iver-1",
+      "category": "Противопаразитарные",
+      "name": "Ивермектин 1% (Ивомек / Ивермек)",
+      "active": "Ивермектин",
+      "indication": "Нематоды, оводы, клещи, вши",
+      "concMgMl": 10,
+      "bottleMl": 50,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Стандартная схема (п/к)",
+          "route": "п/к",
+          "doseValue": 0.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 28,
+          "milkDays": 0,
+          "note": "Соблюдать ограничения для лактирующих животных."
+        },
+        {
+          "species": "МРС",
+          "indication": "Стандартная схема (п/к)",
+          "route": "п/к",
+          "doseValue": 0.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 28,
+          "milkDays": 0,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Стандартная схема (п/к)",
+          "route": "п/к",
+          "doseValue": 0.3,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 28,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "dectomax",
+      "category": "Противопаразитарные",
+      "name": "Дорамектин 1% (Дектомакс)",
+      "active": "Дорамектин",
+      "indication": "Нематодозы, оводовые инвазии, чесотка",
+      "concMgMl": 10,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Стандартная схема (п/к / в/м)",
+          "route": "п/к / в/м",
+          "doseValue": 0.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 35,
+          "milkDays": 0,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 0.3,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 28,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "alben-10",
+      "category": "Противопаразитарные",
+      "name": "Альбендазол 10% (суспензия)",
+      "active": "Альбендазол",
+      "indication": "Нематоды, цестоды, трематоды",
+      "concMgMl": 100,
+      "bottleMl": 1000,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Нематоды / цестоды (перорально)",
+          "route": "перорально",
+          "doseValue": 7.5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 14,
+          "milkDays": 4,
+          "note": "При фасциолёзе доза выше — сверять по инструкции."
+        },
+        {
+          "species": "МРС",
+          "indication": "Нематоды / цестоды (перорально)",
+          "route": "перорально",
+          "doseValue": 5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 10,
+          "milkDays": 4,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "melo-2",
+      "category": "НПВС и анальгетики",
+      "name": "Мелоксикам 20 мг/мл (Метакам / Локсиком)",
+      "active": "Мелоксикам",
+      "indication": "Воспаление, боль, лихорадка, отёк при мастите",
+      "concMgMl": 20,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Однократно (п/к / в/в)",
+          "route": "п/к / в/в",
+          "doseValue": 0.5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 15,
+          "milkDays": 5,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Однократно (в/м)",
+          "route": "в/м",
+          "doseValue": 0.4,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 5,
+          "milkDays": 0,
+          "note": ""
+        },
+        {
+          "species": "Лошади",
+          "indication": "Однократно (в/в)",
+          "route": "в/в",
+          "doseValue": 0.6,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 5,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "keto-10",
+      "category": "НПВС и анальгетики",
+      "name": "Кетопрофен 10% (Кетофен 10%)",
+      "active": "Кетопрофен",
+      "indication": "Острый отёк вымени, колики, лихорадка",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "До 3 дней (в/в / в/м)",
+          "route": "в/в / в/м",
+          "doseValue": 3,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 4,
+          "milkDays": 0,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "До 3 дней (в/м)",
+          "route": "в/м",
+          "doseValue": 3,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 4,
+          "milkDays": 0,
+          "note": ""
+        },
+        {
+          "species": "Лошади",
+          "indication": "При коликах (в/в)",
+          "route": "в/в",
+          "doseValue": 2.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 4,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "flunixin",
+      "category": "НПВС и анальгетики",
+      "name": "Флуниксин меглумин 5% (Флуниджект / Финадин)",
+      "active": "Флуниксин",
+      "indication": "Эндотоксемия, острый мастит, колики",
+      "concMgMl": 50,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Эндотоксемия / мастит (в/в)",
+          "route": "в/в",
+          "doseValue": 2.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 14,
+          "milkDays": 2,
+          "note": ""
+        },
+        {
+          "species": "Лошади",
+          "indication": "Колики / воспаление (в/в)",
+          "route": "в/в",
+          "doseValue": 1.1,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 14,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "oxytocin",
+      "category": "Гормоны и воспроизводство",
+      "name": "Окситоцин 10 МЕ/мл",
+      "active": "Окситоцин",
+      "indication": "Стимуляция родов, молокоотдача, задержание последа",
+      "concMgMl": 10,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Фиксированная доза на голову (в/м / п/к)",
+          "route": "в/м / п/к",
+          "doseValue": 4,
+          "doseUnit": "fixed_ml",
+          "intervalHours": 0,
+          "meatDays": 1,
+          "milkDays": 0,
+          "note": "Обычно 30–50 МЕ (3–5 мл при 10 МЕ/мл)."
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Фиксированная доза на голову (в/м)",
+          "route": "в/м",
+          "doseValue": 2.5,
+          "doseUnit": "fixed_ml",
+          "intervalHours": 0,
+          "meatDays": 1,
+          "milkDays": 0,
+          "note": "Обычно 20–30 МЕ."
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "По массе (в/м / п/к)",
+          "route": "в/м / п/к",
+          "doseValue": 0.5,
+          "doseUnit": "units_per_kg",
+          "intervalHours": 0,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": "Вводить строго по акушерским показаниям."
+        }
+      ]
+    },
+    {
+      "id": "dexa-2",
+      "category": "Гормоны и воспроизводство",
+      "name": "Дексаметазон 2 мг/мл (Дексафорт)",
+      "active": "Дексаметазон",
+      "indication": "Кетоз, аллергии, шок, отёки",
+      "concMgMl": 2,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Кетоз / воспаление (в/м / в/в)",
+          "route": "в/м / в/в",
+          "doseValue": 0.06,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 21,
+          "milkDays": 3,
+          "note": "Риск аборта на поздних сроках стельности."
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "Шок / аллергия (в/м / в/в)",
+          "route": "в/м / в/в",
+          "doseValue": 0.2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "calcium-20",
+      "category": "Витамины и метаболические",
+      "name": "Борглюконат кальция 20%",
+      "active": "Кальция борглюконат",
+      "indication": "Послеродовой парез, тетания, гипокальциемия",
+      "concMgMl": 200,
+      "bottleMl": 200,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Доза на 10 кг массы (в/в медленно / п/к)",
+          "route": "в/в / п/к",
+          "doseValue": 0.5,
+          "doseUnit": "ml_per_10kg",
+          "intervalHours": 24,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": "Вводить медленно, контроль ЧСС."
+        },
+        {
+          "species": "МРС",
+          "indication": "Доза на 10 кг массы (в/в / п/к)",
+          "route": "в/в / п/к",
+          "doseValue": 0.5,
+          "doseUnit": "ml_per_10kg",
+          "intervalHours": 24,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "catosal",
+      "category": "Витамины и метаболические",
+      "name": "Бутофан / Катозал",
+      "active": "Бутафосфан 10% + вит. B12",
+      "indication": "Кетоз, послеродовые нарушения, восстановление",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Фиксированная доза (в/в / в/м / п/к)",
+          "route": "в/в / в/м / п/к",
+          "doseValue": 15,
+          "doseUnit": "fixed_ml",
+          "intervalHours": 24,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": "Обычно 10–25 мл взрослому животному."
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "Доза на 10 кг массы (п/к / в/м)",
+          "route": "п/к / в/м",
+          "doseValue": 1,
+          "doseUnit": "ml_per_10kg",
+          "intervalHours": 24,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "furosemide",
+      "category": "Спазмолитики и прочие",
+      "name": "Фуросемид 5%",
+      "active": "Фуросемид",
+      "indication": "Отёк вымени, отёк лёгких",
+      "concMgMl": 50,
+      "bottleMl": 50,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Отёк вымени (в/м / в/в)",
+          "route": "в/м / в/в",
+          "doseValue": 1,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 12,
+          "meatDays": 2,
+          "milkDays": 2,
+          "note": "Контроль электролитов и гидратации."
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "Отёк лёгких (в/в / в/м)",
+          "route": "в/в / в/м",
+          "doseValue": 2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 8,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    }
+  ]
+}
