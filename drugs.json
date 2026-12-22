@@ -1,8 +1,8 @@
 {
   "meta": {
     "app": "VetDesk",
-    "version": "2.0-regimens",
-    "disclaimer": "Справочные черновые значения для учёбы и журналов. Всегда сверяйте дозы, кратность и сроки ожидания с официальной инструкцией."
+    "version": "2.1-full",
+    "disclaimer": "Справочные значения носят учебно-черновой характер. Всегда сверяйте дозировки, кратность и сроки ожидания с официальной инструкцией."
   },
   "drugs": [
     {
@@ -46,6 +46,50 @@
           "meatDays": 28,
           "milkDays": 0,
           "note": "Не более 15 мл в одну точку."
+        }
+      ]
+    },
+    {
+      "id": "bicillin-3",
+      "category": "Антибиотики",
+      "name": "Бициллин-3 / Бензилпенициллин",
+      "active": "Бензилпенициллин пролонгированный",
+      "indication": "Бактериальные инфекции, некробактериоз",
+      "concMgMl": 150,
+      "bottleMl": 50,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Пролонгированно (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 72,
+          "meatDays": 14,
+          "milkDays": 4,
+          "note": "Взбалтывать перед введением."
+        },
+        {
+          "species": "МРС",
+          "indication": "Пролонгированно (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 72,
+          "meatDays": 14,
+          "milkDays": 4,
+          "note": ""
+        },
+        {
+          "species": "Лошади",
+          "indication": "Пролонгированно (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 72,
+          "meatDays": 14,
+          "milkDays": 0,
+          "note": ""
         }
       ]
     },
@@ -94,34 +138,34 @@
       ]
     },
     {
-      "id": "marbo-10",
+      "id": "cefotaxime",
       "category": "Антибиотики",
-      "name": "Марбофлоксацин 10% (Марбоцил)",
-      "active": "Марбофлоксацин",
-      "indication": "Острый мастит, респираторные болезни",
+      "name": "Цефотаксим",
+      "active": "Цефотаксим натрия",
+      "indication": "Тяжёлые бактериальные инфекции, сепсис",
       "concMgMl": 100,
-      "bottleMl": 100,
+      "bottleMl": 10,
       "regimens": [
         {
-          "species": "КРС",
-          "indication": "Острый мастит / респираторные (в/м, п/к, в/в)",
-          "route": "в/м / п/к / в/в",
-          "doseValue": 2,
+          "species": "Собаки/Кошки",
+          "indication": "Системно (в/в / в/м)",
+          "route": "в/в / в/м",
+          "doseValue": 25,
           "doseUnit": "mg_per_kg",
-          "intervalHours": 24,
-          "meatDays": 6,
-          "milkDays": 2,
-          "note": "Применять по показаниям / чувствительности."
+          "intervalHours": 12,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": "Разводить стерильным растворителем перед введением."
         },
         {
-          "species": "Свиньи",
-          "indication": "ММА / респираторные (в/м)",
-          "route": "в/м",
-          "doseValue": 2,
+          "species": "КРС",
+          "indication": "Молодняк / тяжёлые инфекции (в/в / в/м)",
+          "route": "в/в / в/м",
+          "doseValue": 20,
           "doseUnit": "mg_per_kg",
-          "intervalHours": 24,
-          "meatDays": 4,
-          "milkDays": 0,
+          "intervalHours": 12,
+          "meatDays": 7,
+          "milkDays": 2,
           "note": ""
         }
       ]
@@ -171,6 +215,72 @@
       ]
     },
     {
+      "id": "doxy-10",
+      "category": "Антибиотики",
+      "name": "Доксициклин 10%",
+      "active": "Доксициклина гиклат",
+      "indication": "Микоплазмоз, хламидиоз, респираторные",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "Свиньи",
+          "indication": "Перорально / в/м",
+          "route": "перорально / в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 14,
+          "milkDays": 0,
+          "note": ""
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "Базовая схема",
+          "route": "перорально",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": "Запивать водой, снижать риск эзофагита у кошек."
+        }
+      ]
+    },
+    {
+      "id": "tylosin-50",
+      "category": "Антибиотики",
+      "name": "Тилозин 50 (Фармазин 50)",
+      "active": "Тилозина тартрат",
+      "indication": "Пневмонии, дизентерия, вспомогательно",
+      "concMgMl": 50,
+      "bottleMl": 50,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 8,
+          "milkDays": 4,
+          "note": ""
+        },
+        {
+          "species": "Собаки/Кошки",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 10,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 0,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
       "id": "tylosin-200",
       "category": "Антибиотики",
       "name": "Тилозин 200 (Фармазин 200)",
@@ -198,6 +308,39 @@
           "doseUnit": "mg_per_kg",
           "intervalHours": 24,
           "meatDays": 8,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "draxxin",
+      "category": "Антибиотики",
+      "name": "Тулатромицин (Драксин)",
+      "active": "Тулатромицин",
+      "indication": "Респираторные болезни КРС и свиней",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Однократно (п/к)",
+          "route": "п/к",
+          "doseValue": 2.5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 49,
+          "milkDays": 0,
+          "note": "Не применять лактирующим коровам, чьё молоко идёт в пищу."
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Однократно (в/м)",
+          "route": "в/м",
+          "doseValue": 2.5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 0,
+          "meatDays": 33,
           "milkDays": 0,
           "note": ""
         }
@@ -233,6 +376,72 @@
           "meatDays": 0,
           "milkDays": 0,
           "note": "Курс по назначению врача."
+        }
+      ]
+    },
+    {
+      "id": "enro-10",
+      "category": "Антибиотики",
+      "name": "Энрофлоксацин 10% (Байтрил 10%)",
+      "active": "Энрофлоксацин",
+      "indication": "Тяжёлые бактериальные инфекции",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Стандартная схема (п/к / в/в)",
+          "route": "п/к / в/в",
+          "doseValue": 5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 14,
+          "milkDays": 4,
+          "note": ""
+        },
+        {
+          "species": "Свиньи",
+          "indication": "Стандартная схема (в/м)",
+          "route": "в/м",
+          "doseValue": 5,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 10,
+          "milkDays": 0,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "marbo-10",
+      "category": "Антибиотики",
+      "name": "Марбофлоксацин 10% (Марбоцил)",
+      "active": "Марбофлоксацин",
+      "indication": "Острый мастит, респираторные болезни",
+      "concMgMl": 100,
+      "bottleMl": 100,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "Острый мастит / респираторные (в/м, п/к, в/в)",
+          "route": "в/м / п/к / в/в",
+          "doseValue": 2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 6,
+          "milkDays": 2,
+          "note": "Применять по показаниям / чувствительности."
+        },
+        {
+          "species": "Свиньи",
+          "indication": "ММА / респираторные (в/м)",
+          "route": "в/м",
+          "doseValue": 2,
+          "doseUnit": "mg_per_kg",
+          "intervalHours": 24,
+          "meatDays": 4,
+          "milkDays": 0,
+          "note": ""
         }
       ]
     },
@@ -288,6 +497,28 @@
           "meatDays": 2,
           "milkDays": 3,
           "note": "После полного сдаивания и обработки соска."
+        }
+      ]
+    },
+    {
+      "id": "mast-lac-amox",
+      "category": "Мастит и вымя",
+      "name": "Амоксициллин + Клавуланат (интрацистернально, лактация)",
+      "active": "Амоксициллин + клавулановая кислота + преднизолон",
+      "indication": "Клинический мастит у лактирующих коров",
+      "concMgMl": 1,
+      "bottleMl": 3,
+      "regimens": [
+        {
+          "species": "КРС",
+          "indication": "3 доения с интервалом 12 ч",
+          "route": "интрацистернально",
+          "doseValue": 1,
+          "doseUnit": "syringe_per_quarter",
+          "intervalHours": 12,
+          "meatDays": 7,
+          "milkDays": 2,
+          "note": "Молоко утилизируется до окончания карантина."
         }
       ]
     },

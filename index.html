@@ -14,9 +14,10 @@
   <style>
     :root {
       --bg-void: #07050d;
-      --glass: rgba(18, 14, 30, 0.72);
+      --glass: rgba(18, 14, 30, 0.74);
+      --glass-hover: rgba(36, 26, 60, 0.92);
       --border: rgba(196, 112, 255, 0.22);
-      --border-strong: rgba(196, 112, 255, 0.44);
+      --border-strong: rgba(196, 112, 255, 0.45);
       --accent: #b46cff;
       --text: #f3f0fa;
       --muted: #b8b0cc;
@@ -50,13 +51,14 @@
     .glass-input {
       width: 100%;
       min-width: 0;
-      background: rgba(9, 7, 16, 0.72);
+      background: rgba(9, 7, 16, 0.76);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       color: var(--text);
       font-size: 14px;
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .glass-input:focus {
       border-color: var(--accent);
@@ -91,33 +93,42 @@
       padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .btn-secondary {
-      background: rgba(25, 19, 42, 0.78); color: var(--text);
+      background: rgba(25, 19, 42, 0.8); color: var(--text);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 14px; font-size: 13.5px; font-weight: 500; cursor: pointer;
     }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--glass-hover); }
     .chip {
       padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
       background: rgba(18, 14, 30, 0.65); color: var(--muted); font-size: 12.5px; cursor: pointer;
     }
     .chip.active, .chip:hover { color: #fff; border-color: var(--accent); background: rgba(168, 85, 247, 0.24); }
+    .status-treating { background: rgba(180, 108, 255, 0.18); color: #e9d5ff; border-color: rgba(196, 112, 255, 0.35); }
+    .status-quarantine { background: rgba(251, 191, 36, 0.15); color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
+    .status-discharged { background: rgba(94, 234, 212, 0.14); color: #99f6e4; border-color: rgba(94, 234, 212, 0.32); }
     .toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 60; padding: 12px 16px;
-      border-radius: 14px; background: rgba(26, 18, 46, 0.95); border: 1px solid var(--border-strong);
+      border-radius: 14px; background: rgba(26, 18, 46, 0.96); border: 1px solid var(--border-strong);
       color: #fff; font-size: 13.5px; opacity: 0; transform: translateY(10px);
       pointer-events: none; transition: all 0.22s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    @media print {
+      aside, .btn-primary, .btn-secondary, .chip, #quick-patient-form, #custom-drug-form, #toast { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .glass-panel { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #111 !important; }
+    }
   </style>
 </head>
 <body>
   <div class="min-h-screen flex flex-col lg:flex-row">
-    <aside class="lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4 lg:p-5 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[#0b0815]/80 backdrop-blur-xl z-20">
+    <aside class="lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4 lg:p-5 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[#0b0815]/85 backdrop-blur-xl z-20">
       <div class="flex items-center justify-between gap-3">
         <div>
           <div class="font-display font-bold text-lg leading-none">VetDesk</div>
-          <div class="text-xs text-[var(--muted)] mt-1">Режимы по видам и схемам</div>
+          <div class="text-xs text-[var(--muted)] mt-1">Клинический воркспейс</div>
         </div>
-        <span class="font-mono-num text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200">v2.0</span>
+        <span class="font-mono-num text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200">v2.1</span>
       </div>
 
       <nav class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5" role="tablist">
@@ -132,8 +143,10 @@
 
       <div class="hidden lg:flex flex-col gap-2 mt-auto glass-panel rounded-2xl p-3.5 text-xs">
         <div class="flex justify-between text-[var(--muted)]"><span>База</span><span id="db-source-label" class="text-teal-300 font-mono-num">drugs.json</span></div>
+        <div class="flex justify-between text-[var(--muted)]"><span>Хранилище</span><span class="text-teal-300 font-mono-num">localStorage OK</span></div>
         <div class="flex justify-between text-[var(--muted)]"><span>Пациентов</span><span id="sidebar-total" class="text-white font-mono-num">0</span></div>
         <div class="flex justify-between text-[var(--muted)]"><span>На карантине</span><span id="sidebar-quarantine" class="text-amber-300 font-mono-num">0</span></div>
+        <p class="text-[11px] text-[var(--muted)] pt-2 border-t border-[var(--border)]">Справочные черновые значения. Всегда сверяйте дозы и карантин с инструкцией.</p>
       </div>
     </aside>
 
@@ -143,9 +156,13 @@
           <h1 id="view-title" class="font-display text-xl sm:text-2xl font-bold">VetDose &amp; Режимы</h1>
           <p id="view-subtitle" class="text-sm text-[var(--muted)] mt-0.5">Индивидуальные схемы дозирования и карантина по виду животного и показанию.</p>
         </div>
-        <span class="text-xs font-mono-num px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 shrink-0">Черновик · сверяйте с инструкцией</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="print-view-btn" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">Печать</button>
+          <span class="text-xs font-mono-num px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200">Черновик · сверяйте с инструкцией</span>
+        </div>
       </header>
 
+      <!-- 1. VetDose -->
       <section id="tab-dose" class="tab-panel space-y-5">
         <div class="dose-layout">
           <div class="glass-panel rounded-2xl p-5 space-y-4">
@@ -206,6 +223,17 @@
                 <option value="Витамины и метаболические">Витамины и метаболические</option>
                 <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
               </select>
+            </div>
+
+            <div id="drug-category-chips" class="flex flex-wrap gap-1.5">
+              <button type="button" class="chip active" data-cat="all">Все</button>
+              <button type="button" class="chip" data-cat="Антибиотики">Антибиотики</button>
+              <button type="button" class="chip" data-cat="Мастит и вымя">Мастит и вымя</button>
+              <button type="button" class="chip" data-cat="Противопаразитарные">Паразитарные</button>
+              <button type="button" class="chip" data-cat="НПВС и анальгетики">НПВС</button>
+              <button type="button" class="chip" data-cat="Гормоны и воспроизводство">Гормоны</button>
+              <button type="button" class="chip" data-cat="Витамины и метаболические">Витамины</button>
+              <button type="button" class="chip" data-cat="Спазмолитики и прочие">Прочие</button>
             </div>
 
             <div id="drug-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
@@ -277,33 +305,125 @@
                 </div>
               </div>
               <textarea id="calc-log-preview" rows="4" readonly class="glass-input font-mono-num text-xs"></textarea>
-              <button id="copy-dose-log" type="button" class="btn-primary w-full">Копировать для журнала</button>
+              <div class="flex flex-wrap gap-2.5">
+                <button id="copy-dose-log" type="button" class="btn-primary flex-1">Копировать для журнала</button>
+                <button id="send-dose-to-quicklog" type="button" class="btn-secondary">В быстрый лог</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="tab-anamnesis" class="tab-panel hidden glass-panel rounded-2xl p-5 space-y-4">
-        <h2 class="font-display font-semibold text-base">Быстрый анамнез</h2>
-        <div class="field-row">
-          <input id="an-id" class="glass-input" value="RU-4082 (Зорька)" placeholder="Бирка / ID" />
-          <input id="an-dx" class="glass-input" value="Острый мастит (предв.)" placeholder="Диагноз" />
+      <!-- 2. Анамнез -->
+      <section id="tab-anamnesis" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <form id="anamnesis-form" class="xl:col-span-7 glass-panel rounded-2xl p-5 space-y-4">
+            <h2 class="font-display font-semibold text-base">Конструктор клинической карточки</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-species">Вид</label><select id="an-species" class="glass-input"><option>КРС</option><option>МРС</option><option>Свиньи</option><option>Лошади</option><option>Собаки/Кошки</option></select></div>
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-id">Бирка / ID</label><input id="an-id" class="glass-input" value="RU-4082 (Зорька)" required /></div>
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-age-sex">Возраст / пол</label><input id="an-age-sex" class="glass-input" value="4 года, самка" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-owner">Ферма / группа</label><input id="an-owner" class="glass-input" value="МТФ №2, лактация" /></div>
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-mucous">Слизистые</label><select id="an-mucous" class="glass-input"><option>бледно-розовые, влажные</option><option>гиперемированы</option><option>анемичны / бледные</option><option>иктеричны</option></select></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-temp">Т (°C)</label><input id="an-temp" type="number" step="0.1" value="39.8" class="glass-input font-mono-num" /></div>
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-pulse">Пульс</label><input id="an-pulse" type="number" value="84" class="glass-input font-mono-num" /></div>
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-resp">Дыхание</label><input id="an-resp" type="number" value="32" class="glass-input font-mono-num" /></div>
+            </div>
+            <div class="field"><label class="text-xs text-[var(--muted)]" for="an-complaints">Жалобы и анамнез</label><textarea id="an-complaints" rows="2" class="glass-input">Снижение удоя, локальный отёк четверти вымени.</textarea></div>
+            <div class="field-row">
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-dx">Предв. диагноз</label><input id="an-dx" class="glass-input" value="Острый катаральный мастит" /></div>
+              <div class="field"><label class="text-xs text-[var(--muted)]" for="an-plan">Назначение</label><input id="an-plan" class="glass-input" value="Амоксициллин LA 15% в/м, мелоксикам" /></div>
+            </div>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-purple-500/10 border border-purple-400/25 cursor-pointer">
+              <input id="an-verified" type="checkbox" class="mt-1 w-4 h-4 accent-purple-500" />
+              <span class="text-xs sm:text-sm text-purple-100"><strong>Проверено по инструкции</strong> — дозировка, путь введения и карантин сверены.</span>
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="btn-primary">Сохранить в учёт больных</button>
+              <button id="copy-an" type="button" class="btn-secondary">Копировать</button>
+              <button id="reset-an" type="button" class="btn-secondary">Очистить</button>
+            </div>
+          </form>
+          <div class="xl:col-span-5 glass-panel rounded-2xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-semibold text-base">Живой предпросмотр</h2>
+              <span id="an-verify-badge" class="text-xs font-mono-num px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30">Не сверено</span>
+            </div>
+            <pre id="anamnesis-preview" class="flex-1 glass-input font-mono-num text-xs whitespace-pre-wrap min-h-[300px]"></pre>
+          </div>
         </div>
-        <textarea id="an-notes" rows="4" class="glass-input">Т 39.8°C, отёк задней доли вымени. Сверено по инструкции.</textarea>
-        <button id="copy-an" type="button" class="btn-primary">Копировать карточку</button>
       </section>
 
+      <!-- 3. Учёт больных -->
       <section id="tab-patients" class="tab-panel hidden glass-panel rounded-2xl p-5 space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 class="font-display font-semibold text-base">Учёт больных</h2>
-          <button id="export-json" type="button" class="btn-secondary text-xs">JSON Бэкап</button>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button class="chip active" data-status="all">Все</button>
+            <button class="chip" data-status="treating">На лечении</button>
+            <button class="chip" data-status="quarantine">Карантин</button>
+            <button class="chip" data-status="discharged">Выписан</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="patient-search" type="search" class="glass-input sm:w-56 !py-2" placeholder="Поиск по бирке, диагнозу..." />
+            <button id="export-csv" type="button" class="btn-secondary !py-2 text-xs">CSV</button>
+            <button id="export-json" type="button" class="btn-secondary !py-2 text-xs">JSON Бэкап</button>
+            <label class="btn-secondary !py-2 text-xs cursor-pointer">Восстановить<input id="import-json" type="file" accept="application/json" class="hidden" /></label>
+          </div>
         </div>
-        <div id="patients-list" class="space-y-2 text-sm"></div>
+
+        <form id="quick-patient-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[var(--border)]">
+          <input id="qp-id" type="text" required placeholder="Бирка / ID" class="glass-input !py-2 text-sm" />
+          <select id="qp-species" class="glass-input !py-2 text-sm"><option>КРС</option><option>МРС</option><option>Свиньи</option><option>Лошади</option><option>Собаки/Кошки</option></select>
+          <input id="qp-dx" type="text" required placeholder="Диагноз / назначение" class="glass-input !py-2 text-sm lg:col-span-2" />
+          <input id="qp-control" type="date" class="glass-input !py-2 text-sm font-mono-num" />
+          <button type="submit" class="btn-primary !py-2 text-sm">+ Добавить</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-xs text-[var(--muted)] uppercase">
+                <th class="py-3 px-3">ID / Вид</th>
+                <th class="py-3 px-3">Диагноз &amp; препарат</th>
+                <th class="py-3 px-3">Статус</th>
+                <th class="py-3 px-3">Контроль</th>
+                <th class="py-3 px-3 text-right">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="patients-tbody" class="divide-y divide-white/[0.06]"></tbody>
+          </table>
+        </div>
       </section>
 
-      <section id="tab-checklist" class="tab-panel hidden glass-panel rounded-2xl p-5 space-y-3">
-        <h2 class="font-display font-semibold text-base">Чек-лист смены</h2>
-        <div id="checklist-box" class="space-y-2"></div>
+      <!-- 4. Чек-листы и быстрый лог -->
+      <section id="tab-checklist" class="tab-panel hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-6 glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="font-display font-semibold text-base">Чек-лист смены</h2>
+            <button id="reset-checklist" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">Сбросить</button>
+          </div>
+          <div id="checklist-box" class="space-y-2"></div>
+        </div>
+        <div class="xl:col-span-6 glass-panel rounded-2xl p-5 space-y-4">
+          <h2 class="font-display font-semibold text-base">Быстрый лог обработок</h2>
+          <div class="field-row">
+            <input id="ql-date" type="date" class="glass-input font-mono-num" />
+            <input id="ql-id" class="glass-input" value="МТФ-2 #4082" />
+          </div>
+          <div class="field-row">
+            <input id="ql-proc" class="glass-input" value="Амоксициллин LA 15% в/м" />
+            <select id="ql-status" class="glass-input"><option>Выполнено</option><option>На контроле</option><option>Карантин</option></select>
+          </div>
+          <div class="flex gap-2">
+            <button id="ql-copy" type="button" class="btn-primary flex-1">Копировать строку</button>
+            <button id="ql-add" type="button" class="btn-secondary">В ленту</button>
+          </div>
+          <div id="ql-history" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -313,6 +433,7 @@
   <script>
     (() => {
       'use strict';
+      const FALLBACK_DRUGS = [{"id": "amox-15", "category": "Антибиотики", "name": "Амоксициллин LA 15%", "active": "Амоксициллина тригидрат", "indication": "Респираторные, ЖКТ, маститы (вспомогательно), раны", "concMgMl": 150, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 15, "doseUnit": "mg_per_kg", "intervalHours": 48, "meatDays": 28, "milkDays": 4, "note": "Не более 20 мл в одну точку укола."}, {"species": "МРС", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 15, "doseUnit": "mg_per_kg", "intervalHours": 48, "meatDays": 28, "milkDays": 4, "note": ""}, {"species": "Свиньи", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 15, "doseUnit": "mg_per_kg", "intervalHours": 48, "meatDays": 28, "milkDays": 0, "note": "Не более 15 мл в одну точку."}]}, {"id": "bicillin-3", "category": "Антибиотики", "name": "Бициллин-3 / Бензилпенициллин", "active": "Бензилпенициллин пролонгированный", "indication": "Бактериальные инфекции, некробактериоз", "concMgMl": 150, "bottleMl": 50, "regimens": [{"species": "КРС", "indication": "Пролонгированно (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 72, "meatDays": 14, "milkDays": 4, "note": "Взбалтывать перед введением."}, {"species": "МРС", "indication": "Пролонгированно (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 72, "meatDays": 14, "milkDays": 4, "note": ""}, {"species": "Лошади", "indication": "Пролонгированно (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 72, "meatDays": 14, "milkDays": 0, "note": ""}]}, {"id": "ceft-5", "category": "Антибиотики", "name": "Цефтиофур (Эксенел / Цефтонит)", "active": "Цефтиофура гидрохлорид", "indication": "Метриты, пододерматиты, респираторные", "concMgMl": 50, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Респираторные / копыта (п/к)", "route": "п/к", "doseValue": 1, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 8, "milkDays": 0, "note": "По молоку обычно 0 ч при соблюдении инструкции."}, {"species": "КРС", "indication": "Острый метрит (п/к)", "route": "п/к", "doseValue": 2.2, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 8, "milkDays": 0, "note": "Курс 3–5 дней по протоколу."}, {"species": "Свиньи", "indication": "Респираторные (в/м)", "route": "в/м", "doseValue": 3, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 5, "milkDays": 0, "note": ""}]}, {"id": "cefotaxime", "category": "Антибиотики", "name": "Цефотаксим", "active": "Цефотаксим натрия", "indication": "Тяжёлые бактериальные инфекции, сепсис", "concMgMl": 100, "bottleMl": 10, "regimens": [{"species": "Собаки/Кошки", "indication": "Системно (в/в / в/м)", "route": "в/в / в/м", "doseValue": 25, "doseUnit": "mg_per_kg", "intervalHours": 12, "meatDays": 0, "milkDays": 0, "note": "Разводить стерильным растворителем перед введением."}, {"species": "КРС", "indication": "Молодняк / тяжёлые инфекции (в/в / в/м)", "route": "в/в / в/м", "doseValue": 20, "doseUnit": "mg_per_kg", "intervalHours": 12, "meatDays": 7, "milkDays": 2, "note": ""}]}, {"id": "oxy-20", "category": "Антибиотики", "name": "Окситетрациклин 200 (Нитокс 200) LA", "active": "Окситетрациклина дигидрат", "indication": "Бактериальные инфекции, копытная гниль", "concMgMl": 200, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Пролонгированная доза (в/м глубоко)", "route": "в/м глубоко", "doseValue": 20, "doseUnit": "mg_per_kg", "intervalHours": 72, "meatDays": 28, "milkDays": 7, "note": "Не более 20 мл в одну точку."}, {"species": "МРС", "indication": "Пролонгированная доза (в/м)", "route": "в/м", "doseValue": 20, "doseUnit": "mg_per_kg", "intervalHours": 72, "meatDays": 28, "milkDays": 7, "note": ""}, {"species": "Свиньи", "indication": "Пролонгированная доза (в/м)", "route": "в/м", "doseValue": 20, "doseUnit": "mg_per_kg", "intervalHours": 72, "meatDays": 21, "milkDays": 0, "note": ""}]}, {"id": "doxy-10", "category": "Антибиотики", "name": "Доксициклин 10%", "active": "Доксициклина гиклат", "indication": "Микоплазмоз, хламидиоз, респираторные", "concMgMl": 100, "bottleMl": 100, "regimens": [{"species": "Свиньи", "indication": "Перорально / в/м", "route": "перорально / в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 14, "milkDays": 0, "note": ""}, {"species": "Собаки/Кошки", "indication": "Базовая схема", "route": "перорально", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 0, "milkDays": 0, "note": "Запивать водой, снижать риск эзофагита у кошек."}]}, {"id": "tylosin-50", "category": "Антибиотики", "name": "Тилозин 50 (Фармазин 50)", "active": "Тилозина тартрат", "indication": "Пневмонии, дизентерия, вспомогательно", "concMgMl": 50, "bottleMl": 50, "regimens": [{"species": "КРС", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 8, "milkDays": 4, "note": ""}, {"species": "Собаки/Кошки", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 0, "milkDays": 0, "note": ""}]}, {"id": "tylosin-200", "category": "Антибиотики", "name": "Тилозин 200 (Фармазин 200)", "active": "Тилозина тартрат", "indication": "Бронхопневмония, артриты, метриты", "concMgMl": 200, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 8, "milkDays": 4, "note": ""}, {"species": "Свиньи", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 10, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 8, "milkDays": 0, "note": ""}]}, {"id": "draxxin", "category": "Антибиотики", "name": "Тулатромицин (Драксин)", "active": "Тулатромицин", "indication": "Респираторные болезни КРС и свиней", "concMgMl": 100, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Однократно (п/к)", "route": "п/к", "doseValue": 2.5, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 49, "milkDays": 0, "note": "Не применять лактирующим коровам, чьё молоко идёт в пищу."}, {"species": "Свиньи", "indication": "Однократно (в/м)", "route": "в/м", "doseValue": 2.5, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 33, "milkDays": 0, "note": ""}]}, {"id": "gent-4", "category": "Антибиотики", "name": "Гентамицин 4%", "active": "Гентамицина сульфат", "indication": "Грамотрицательные инфекции, эндометриты", "concMgMl": 40, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Системно (в/м / п/к)", "route": "в/м / п/к", "doseValue": 4, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 21, "milkDays": 3, "note": "Контроль функции почек."}, {"species": "Собаки/Кошки", "indication": "Системно (в/м / п/к)", "route": "в/м / п/к", "doseValue": 4, "doseUnit": "mg_per_kg", "intervalHours": 12, "meatDays": 0, "milkDays": 0, "note": "Курс по назначению врача."}]}, {"id": "enro-10", "category": "Антибиотики", "name": "Энрофлоксацин 10% (Байтрил 10%)", "active": "Энрофлоксацин", "indication": "Тяжёлые бактериальные инфекции", "concMgMl": 100, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Стандартная схема (п/к / в/в)", "route": "п/к / в/в", "doseValue": 5, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 14, "milkDays": 4, "note": ""}, {"species": "Свиньи", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 5, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 10, "milkDays": 0, "note": ""}]}, {"id": "marbo-10", "category": "Антибиотики", "name": "Марбофлоксацин 10% (Марбоцил)", "active": "Марбофлоксацин", "indication": "Острый мастит, респираторные болезни", "concMgMl": 100, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Острый мастит / респираторные (в/м, п/к, в/в)", "route": "в/м / п/к / в/в", "doseValue": 2, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 6, "milkDays": 2, "note": "Применять по показаниям / чувствительности."}, {"species": "Свиньи", "indication": "ММА / респираторные (в/м)", "route": "в/м", "doseValue": 2, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 4, "milkDays": 0, "note": ""}]}, {"id": "flor-30", "category": "Антибиотики", "name": "Флорфеникол 30% (Флорон / Нуфлор)", "active": "Флорфеникол", "indication": "Бронхопневмонии, инфекции копыт", "concMgMl": 300, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Однократно (п/к) / 48ч (в/м)", "route": "в/м / п/к", "doseValue": 20, "doseUnit": "mg_per_kg", "intervalHours": 48, "meatDays": 34, "milkDays": 0, "note": "Не применять дойным коровам, чьё молоко идёт в пищу."}, {"species": "Свиньи", "indication": "Двукратно (в/м)", "route": "в/м", "doseValue": 15, "doseUnit": "mg_per_kg", "intervalHours": 48, "meatDays": 18, "milkDays": 0, "note": ""}]}, {"id": "mast-lac-cef", "category": "Мастит и вымя", "name": "Цефаперазон / Преднизолон (интрацистернально, лактация)", "active": "Цефаперазон + преднизолон (шприц-дозатор)", "indication": "Острый и подострый мастит в период лактации", "concMgMl": 1, "bottleMl": 10, "regimens": [{"species": "КРС", "indication": "По 1 шприцу в поражённую долю (лактация)", "route": "интрацистернально", "doseValue": 1, "doseUnit": "syringe_per_quarter", "intervalHours": 24, "meatDays": 2, "milkDays": 3, "note": "После полного сдаивания и обработки соска."}]}, {"id": "mast-lac-amox", "category": "Мастит и вымя", "name": "Амоксициллин + Клавуланат (интрацистернально, лактация)", "active": "Амоксициллин + клавулановая кислота + преднизолон", "indication": "Клинический мастит у лактирующих коров", "concMgMl": 1, "bottleMl": 3, "regimens": [{"species": "КРС", "indication": "3 доения с интервалом 12 ч", "route": "интрацистернально", "doseValue": 1, "doseUnit": "syringe_per_quarter", "intervalHours": 12, "meatDays": 7, "milkDays": 2, "note": "Молоко утилизируется до окончания карантина."}]}, {"id": "mast-dry-clox", "category": "Мастит и вымя", "name": "Клоксациллин пролонгированный (сухостой)", "active": "Клоксациллина бензатин (шприц-дозатор)", "indication": "Терапия и профилактика мастита при запуске", "concMgMl": 1, "bottleMl": 10, "regimens": [{"species": "КРС", "indication": "По 1 шприцу в каждую долю при запуске", "route": "интрацистернально", "doseValue": 1, "doseUnit": "syringe_per_quarter", "intervalHours": 0, "meatDays": 28, "milkDays": 0, "note": "Только сухостойным коровам."}]}, {"id": "iver-1", "category": "Противопаразитарные", "name": "Ивермектин 1% (Ивомек / Ивермек)", "active": "Ивермектин", "indication": "Нематоды, оводы, клещи, вши", "concMgMl": 10, "bottleMl": 50, "regimens": [{"species": "КРС", "indication": "Стандартная схема (п/к)", "route": "п/к", "doseValue": 0.2, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 28, "milkDays": 0, "note": "Соблюдать ограничения для лактирующих животных."}, {"species": "МРС", "indication": "Стандартная схема (п/к)", "route": "п/к", "doseValue": 0.2, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 28, "milkDays": 0, "note": ""}, {"species": "Свиньи", "indication": "Стандартная схема (п/к)", "route": "п/к", "doseValue": 0.3, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 28, "milkDays": 0, "note": ""}]}, {"id": "dectomax", "category": "Противопаразитарные", "name": "Дорамектин 1% (Дектомакс)", "active": "Дорамектин", "indication": "Нематодозы, оводовые инвазии, чесотка", "concMgMl": 10, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Стандартная схема (п/к / в/м)", "route": "п/к / в/м", "doseValue": 0.2, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 35, "milkDays": 0, "note": ""}, {"species": "Свиньи", "indication": "Стандартная схема (в/м)", "route": "в/м", "doseValue": 0.3, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 28, "milkDays": 0, "note": ""}]}, {"id": "alben-10", "category": "Противопаразитарные", "name": "Альбендазол 10% (суспензия)", "active": "Альбендазол", "indication": "Нематоды, цестоды, трематоды", "concMgMl": 100, "bottleMl": 1000, "regimens": [{"species": "КРС", "indication": "Нематоды / цестоды (перорально)", "route": "перорально", "doseValue": 7.5, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 14, "milkDays": 4, "note": "При фасциолёзе доза выше — сверять по инструкции."}, {"species": "МРС", "indication": "Нематоды / цестоды (перорально)", "route": "перорально", "doseValue": 5, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 10, "milkDays": 4, "note": ""}]}, {"id": "melo-2", "category": "НПВС и анальгетики", "name": "Мелоксикам 20 мг/мл (Метакам / Локсиком)", "active": "Мелоксикам", "indication": "Воспаление, боль, лихорадка, отёк при мастите", "concMgMl": 20, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Однократно (п/к / в/в)", "route": "п/к / в/в", "doseValue": 0.5, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 15, "milkDays": 5, "note": ""}, {"species": "Свиньи", "indication": "Однократно (в/м)", "route": "в/м", "doseValue": 0.4, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 5, "milkDays": 0, "note": ""}, {"species": "Лошади", "indication": "Однократно (в/в)", "route": "в/в", "doseValue": 0.6, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 5, "milkDays": 0, "note": ""}]}, {"id": "keto-10", "category": "НПВС и анальгетики", "name": "Кетопрофен 10% (Кетофен 10%)", "active": "Кетопрофен", "indication": "Острый отёк вымени, колики, лихорадка", "concMgMl": 100, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "До 3 дней (в/в / в/м)", "route": "в/в / в/м", "doseValue": 3, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 4, "milkDays": 0, "note": ""}, {"species": "Свиньи", "indication": "До 3 дней (в/м)", "route": "в/м", "doseValue": 3, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 4, "milkDays": 0, "note": ""}, {"species": "Лошади", "indication": "При коликах (в/в)", "route": "в/в", "doseValue": 2.2, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 4, "milkDays": 0, "note": ""}]}, {"id": "flunixin", "category": "НПВС и анальгетики", "name": "Флуниксин меглумин 5% (Флуниджект / Финадин)", "active": "Флуниксин", "indication": "Эндотоксемия, острый мастит, колики", "concMgMl": 50, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Эндотоксемия / мастит (в/в)", "route": "в/в", "doseValue": 2.2, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 14, "milkDays": 2, "note": ""}, {"species": "Лошади", "indication": "Колики / воспаление (в/в)", "route": "в/в", "doseValue": 1.1, "doseUnit": "mg_per_kg", "intervalHours": 24, "meatDays": 14, "milkDays": 0, "note": ""}]}, {"id": "oxytocin", "category": "Гормоны и воспроизводство", "name": "Окситоцин 10 МЕ/мл", "active": "Окситоцин", "indication": "Стимуляция родов, молокоотдача, задержание последа", "concMgMl": 10, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Фиксированная доза на голову (в/м / п/к)", "route": "в/м / п/к", "doseValue": 4, "doseUnit": "fixed_ml", "intervalHours": 0, "meatDays": 1, "milkDays": 0, "note": "Обычно 30–50 МЕ (3–5 мл при 10 МЕ/мл)."}, {"species": "Свиньи", "indication": "Фиксированная доза на голову (в/м)", "route": "в/м", "doseValue": 2.5, "doseUnit": "fixed_ml", "intervalHours": 0, "meatDays": 1, "milkDays": 0, "note": "Обычно 20–30 МЕ."}, {"species": "Собаки/Кошки", "indication": "По массе (в/м / п/к)", "route": "в/м / п/к", "doseValue": 0.5, "doseUnit": "units_per_kg", "intervalHours": 0, "meatDays": 0, "milkDays": 0, "note": "Вводить строго по акушерским показаниям."}]}, {"id": "dexa-2", "category": "Гормоны и воспроизводство", "name": "Дексаметазон 2 мг/мл (Дексафорт)", "active": "Дексаметазон", "indication": "Кетоз, аллергии, шок, отёки", "concMgMl": 2, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Кетоз / воспаление (в/м / в/в)", "route": "в/м / в/в", "doseValue": 0.06, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 21, "milkDays": 3, "note": "Риск аборта на поздних сроках стельности."}, {"species": "Собаки/Кошки", "indication": "Шок / аллергия (в/м / в/в)", "route": "в/м / в/в", "doseValue": 0.2, "doseUnit": "mg_per_kg", "intervalHours": 0, "meatDays": 0, "milkDays": 0, "note": ""}]}, {"id": "calcium-20", "category": "Витамины и метаболические", "name": "Борглюконат кальция 20%", "active": "Кальция борглюконат", "indication": "Послеродовой парез, тетания, гипокальциемия", "concMgMl": 200, "bottleMl": 200, "regimens": [{"species": "КРС", "indication": "Доза на 10 кг массы (в/в медленно / п/к)", "route": "в/в / п/к", "doseValue": 0.5, "doseUnit": "ml_per_10kg", "intervalHours": 24, "meatDays": 0, "milkDays": 0, "note": "Вводить медленно, контроль ЧСС."}, {"species": "МРС", "indication": "Доза на 10 кг массы (в/в / п/к)", "route": "в/в / п/к", "doseValue": 0.5, "doseUnit": "ml_per_10kg", "intervalHours": 24, "meatDays": 0, "milkDays": 0, "note": ""}]}, {"id": "catosal", "category": "Витамины и метаболические", "name": "Бутофан / Катозал", "active": "Бутафосфан 10% + вит. B12", "indication": "Кетоз, послеродовые нарушения, восстановление", "concMgMl": 100, "bottleMl": 100, "regimens": [{"species": "КРС", "indication": "Фиксированная доза (в/в / в/м / п/к)", "route": "в/в / в/м / п/к", "doseValue": 15, "doseUnit": "fixed_ml", "intervalHours": 24, "meatDays": 0, "milkDays": 0, "note": "Обычно 10–25 мл взрослому животному."}, {"species": "Собаки/Кошки", "indication": "Доза на 10 кг массы (п/к / в/м)", "route": "п/к / в/м", "doseValue": 1, "doseUnit": "ml_per_10kg", "intervalHours": 24, "meatDays": 0, "milkDays": 0, "note": ""}]}, {"id": "furosemide", "category": "Спазмолитики и прочие", "name": "Фуросемид 5%", "active": "Фуросемид", "indication": "Отёк вымени, отёк лёгких", "concMgMl": 50, "bottleMl": 50, "regimens": [{"species": "КРС", "indication": "Отёк вымени (в/м / в/в)", "route": "в/м / в/в", "doseValue": 1, "doseUnit": "mg_per_kg", "intervalHours": 12, "meatDays": 2, "milkDays": 2, "note": "Контроль электролитов и гидратации."}, {"species": "Собаки/Кошки", "indication": "Отёк лёгких (в/в / в/м)", "route": "в/в / в/м", "doseValue": 2, "doseUnit": "mg_per_kg", "intervalHours": 8, "meatDays": 0, "milkDays": 0, "note": ""}]}];
       const UNIT_LABELS = {
         mg_per_kg: 'мг/кг',
         ml_per_10kg: 'мл / 10 кг',
@@ -320,24 +441,44 @@
         syringe_per_quarter: 'шприцев на долю',
         units_per_kg: 'МЕ/кг',
       };
+      const STATUS_LABELS = {
+        treating: 'На лечении',
+        quarantine: 'Карантин',
+        discharged: 'Выписан',
+      };
       const todayIso = () => new Date().toISOString().slice(0, 10);
       const addDaysIso = (iso, d) => {
         const dt = new Date(`${iso || todayIso()}T00:00:00`);
+        if (Number.isNaN(dt.getTime())) return '—';
         dt.setDate(dt.getDate() + (Number(d) || 0));
         return dt.toISOString().slice(0, 10);
       };
-      const toastEl = document.getElementById('toast');
+      const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const el = (id) => document.getElementById(id);
+
+      const toastEl = el('toast');
       const showToast = (msg) => {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2000);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2100);
+      };
+      const copyText = async (txt, msg = 'Скопировано') => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(txt);
+          else {
+            const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          }
+          showToast(msg);
+        } catch { showToast('Ошибка копирования'); }
       };
 
       const KEYS = {
         customDrugs: 'vetdesk_custom_regimen_drugs_v2',
         patients: 'vetdesk_patients_v1',
         checklist: 'vetdesk_checklist_v1',
+        quickLog: 'vetdesk_quicklog_v1',
+        activeTab: 'vetdesk_active_tab_v1',
       };
       const load = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
       const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -346,95 +487,107 @@
       let allDrugs = [];
       let selectedDrug = null;
       let activeCategory = 'all';
+      let activeStatus = 'all';
 
-      const patients = load(KEYS.patients, [
-        { tag: 'RU-4082 (Зорька)', species: 'КРС', diagnosis: 'Острый мастит', status: 'treating' },
-        { tag: 'RU-1190', species: 'КРС', diagnosis: 'Карантин', status: 'quarantine' },
+      let patients = load(KEYS.patients, [
+        { id: 'p1', tag: 'RU-4082 (Зорька)', species: 'КРС', diagnosis: 'Острый катаральный мастит', drug: 'Амоксициллин LA 15%', status: 'treating', controlDate: addDaysIso(todayIso(), 2), notes: 'Молоко на утилизацию' },
+        { id: 'p2', tag: 'RU-1190', species: 'КРС', diagnosis: 'Карантин при поступлении', drug: 'Ивермектин 1%', status: 'quarantine', controlDate: addDaysIso(todayIso(), 7), notes: 'Отдельная секция' },
       ]);
       let checklist = load(KEYS.checklist, [
-        { text: 'Проверить сроки ожидания по молоку/мясу', done: false },
-        { text: 'Сдать пробы / проконтролировать вымя', done: false },
-        { text: 'Стерильные иглы и антисептика', done: true },
+        { text: 'Асептика, антисептика и контроль термолабильных препаратов', done: true },
+        { text: 'Термометрия животных из группы риска и контроль вымени', done: false },
+        { text: 'Отметка сроков ожидания по молоку/мясу в журнале', done: false },
       ]);
+      let quickHistory = load(KEYS.quickLog, [`${todayIso()} | МТФ-2 #4082 | Амоксициллин LA 15% в/м | Выполнено`]);
 
-      // Tabs
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${btn.dataset.tab}`));
-        });
-      });
+      const META = {
+        dose: ['VetDose & Режимы', 'Индивидуальные схемы дозирования и карантина по виду животного и показанию.'],
+        anamnesis: ['Анамнез', 'Конструктор клинической карточки с проверкой по инструкции и сохранением в журнал.'],
+        patients: ['Учёт больных', 'Журнал пациентов с фильтрацией, сменой статуса, CSV-экспортом и JSON-бэкапом.'],
+        checklist: ['Чек-листы и лог', 'Ежедневные проверки смены и быстрое формирование строк для журнала.'],
+      };
 
-      const el = (id) => document.getElementById(id);
+      function setTab(tab) {
+        const key = META[tab] ? tab : 'dose';
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === key));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${key}`));
+        el('view-title').textContent = META[key][0];
+        el('view-subtitle').textContent = META[key][1];
+        save(KEYS.activeTab, key);
+      }
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+      el('print-view-btn').addEventListener('click', () => window.print());
+
+      // Drugs & Regimens
       el('calc-date').value = todayIso();
-
       async function initDrugs() {
-        let baseDrugs = [];
+        let base = FALLBACK_DRUGS;
         try {
           const res = await fetch('./drugs.json', { cache: 'no-store' });
           if (res.ok) {
             const json = await res.json();
-            baseDrugs = Array.isArray(json.drugs) ? json.drugs : [];
-            el('db-source-label').textContent = 'drugs.json OK';
+            if (Array.isArray(json.drugs) && json.drugs.length) {
+              base = json.drugs;
+              el('db-source-label').textContent = 'drugs.json OK';
+            }
           }
         } catch {
-          el('db-source-label').textContent = 'offline fallback';
+          el('db-source-label').textContent = 'embedded OK';
         }
-        allDrugs = [...customDrugs, ...baseDrugs];
+        allDrugs = [...customDrugs, ...base];
         selectedDrug = allDrugs[0] || null;
         renderDrugs();
-        syncSpeciesOptions();
+        syncSpecies();
+      }
+
+      function setCategory(cat) {
+        activeCategory = cat;
+        el('drug-category-select').value = cat;
+        document.querySelectorAll('[data-cat]').forEach((c) => c.classList.toggle('active', c.dataset.cat === cat));
+        renderDrugs();
       }
 
       function renderDrugs() {
         const q = el('drug-search').value.trim().toLowerCase();
-        const filtered = allDrugs.filter((d) => {
+        const list = allDrugs.filter((d) => {
           const okCat = activeCategory === 'all' || d.category === activeCategory;
-          const regText = (d.regimens || []).map((r) => `${r.species} ${r.indication} ${r.route}`).join(' ');
-          const okQ = !q || `${d.name} ${d.active} ${d.indication} ${d.category} ${regText}`.toLowerCase().includes(q);
+          const regStr = (d.regimens || []).map((r) => `${r.species} ${r.indication} ${r.route}`).join(' ');
+          const okQ = !q || `${d.name} ${d.active} ${d.indication} ${d.category} ${regStr}`.toLowerCase().includes(q);
           return okCat && okQ;
         });
-        el('drug-count-badge').textContent = `${filtered.length}/${allDrugs.length}`;
-        el('drug-presets').innerHTML = filtered.map((d) => {
+        el('drug-count-badge').textContent = `${list.length}/${allDrugs.length}`;
+        el('drug-presets').innerHTML = list.map((d) => {
           const active = selectedDrug && d.id === selectedDrug.id;
-          const speciesList = [...new Set((d.regimens || []).map((r) => r.species))].join(', ');
-          return `
-            <button type="button" data-id="${d.id}" class="text-left p-3 rounded-xl border transition ${
-              active ? 'bg-purple-500/20 border-purple-300/60 text-white' : 'bg-white/[0.03] border-[var(--border)] text-[var(--muted)] hover:text-white'
-            }">
-              <div class="font-semibold text-sm text-white">${d.name}</div>
-              <div class="text-[11px] opacity-80 mt-0.5">${d.category} · ${(d.regimens || []).length} схем</div>
-              <div class="text-[10.5px] opacity-65 mt-0.5 truncate">${speciesList}</div>
-            </button>
-          `;
-        }).join('') || '<div class="text-xs text-[var(--muted)] col-span-2 py-4 text-center">Не найдено</div>';
+          const sp = [...new Set((d.regimens || []).map((r) => r.species))].join(', ');
+          return `<button type="button" data-id="${d.id}" class="text-left p-3 rounded-xl border transition ${active ? 'bg-purple-500/20 border-purple-300/60 text-white' : 'bg-white/[0.03] border-[var(--border)] text-[var(--muted)] hover:text-white'}">
+            <div class="font-semibold text-sm text-white">${escapeHtml(d.name)}</div>
+            <div class="text-[11px] opacity-80 mt-0.5">${escapeHtml(d.category)} · ${(d.regimens || []).length} схем</div>
+            <div class="text-[10.5px] opacity-65 mt-0.5 truncate">${escapeHtml(sp)}</div>
+          </button>`;
+        }) || '<div class="text-xs text-[var(--muted)] col-span-2 py-4 text-center">Ничего не найдено</div>';
 
         el('drug-presets').querySelectorAll('[data-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
             selectedDrug = allDrugs.find((x) => x.id === btn.dataset.id) || selectedDrug;
             renderDrugs();
-            syncSpeciesOptions();
+            syncSpecies();
           });
         });
       }
 
-      function syncSpeciesOptions() {
+      function syncSpecies() {
         if (!selectedDrug) return;
         const species = [...new Set((selectedDrug.regimens || []).map((r) => r.species))];
-        const sel = el('calc-species');
-        sel.innerHTML = species.map((s) => `<option value="${s}">${s}</option>`).join('');
-        syncRegimenOptions();
+        el('calc-species').innerHTML = species.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        syncRegimens();
       }
-
-      function syncRegimenOptions() {
+      function syncRegimens() {
         if (!selectedDrug) return;
         const sp = el('calc-species').value;
         const regs = (selectedDrug.regimens || []).filter((r) => r.species === sp);
-        const rSel = el('calc-regimen');
-        rSel.innerHTML = regs.map((r, i) => `<option value="${i}">${r.indication} (${r.route})</option>`).join('');
+        el('calc-regimen').innerHTML = regs.map((r, i) => `<option value="${i}">${escapeHtml(r.indication)} (${escapeHtml(r.route)})</option>`).join('');
         applyRegimen();
       }
-
       function applyRegimen() {
         if (!selectedDrug) return;
         const sp = el('calc-species').value;
@@ -446,50 +599,44 @@
         el('calc-conc').value = selectedDrug.concMgMl || 1;
         el('calc-meat').value = r.meatDays ?? 0;
         el('calc-milk').value = r.milkDays ?? 0;
-        const noteEl = el('regimen-note');
-        if (r.note) {
-          noteEl.textContent = r.note;
-          noteEl.classList.remove('hidden');
-        } else {
-          noteEl.classList.add('hidden');
-        }
-        calc(r);
+        const note = el('regimen-note');
+        if (r.note) { note.textContent = r.note; note.classList.remove('hidden'); } else note.classList.add('hidden');
+        calcDose(r);
       }
-
-      function calc(regOverride) {
+      function calcDose(regOverride) {
         if (!selectedDrug) return;
         const sp = el('calc-species').value;
         const regs = (selectedDrug.regimens || []).filter((r) => r.species === sp);
         const r = regOverride || regs[Number(el('calc-regimen').value) || 0] || {};
-        const weight = Math.max(0, Number(el('calc-weight').value) || 0);
-        const doseVal = Math.max(0, Number(el('calc-dose').value) || 0);
-        const conc = Math.max(0.01, Number(el('calc-conc').value) || 1);
-        const meatDays = Math.max(0, Number(el('calc-meat').value) || 0);
-        const milkDays = Math.max(0, Number(el('calc-milk').value) || 0);
+        const w = Math.max(0, Number(el('calc-weight').value) || 0);
+        const d = Math.max(0, Number(el('calc-dose').value) || 0);
+        const c = Math.max(0.01, Number(el('calc-conc').value) || 1);
+        const meat = Math.max(0, Number(el('calc-meat').value) || 0);
+        const milk = Math.max(0, Number(el('calc-milk').value) || 0);
         const dateVal = el('calc-date').value || todayIso();
 
-        let summary = '0.00 мл';
-        if (r.doseUnit === 'mg_per_kg') summary = `${((weight * doseVal) / conc).toFixed(2)} мл`;
-        else if (r.doseUnit === 'ml_per_10kg') summary = `${((weight / 10) * doseVal).toFixed(2)} мл`;
-        else if (r.doseUnit === 'fixed_ml') summary = `${doseVal.toFixed(2)} мл`;
-        else if (r.doseUnit === 'syringe_per_quarter') summary = `${doseVal} шприц(а) на долю`;
-        else if (r.doseUnit === 'units_per_kg') summary = `${((weight * doseVal) / conc).toFixed(2)} мл`;
+        let vol = '0.00 мл';
+        if (r.doseUnit === 'mg_per_kg' || r.doseUnit === 'units_per_kg') vol = `${((w * d) / c).toFixed(2)} мл`;
+        else if (r.doseUnit === 'ml_per_10kg') vol = `${((w / 10) * d).toFixed(2)} мл`;
+        else if (r.doseUnit === 'fixed_ml') vol = `${d.toFixed(2)} мл`;
+        else if (r.doseUnit === 'syringe_per_quarter') vol = `${d} шприц(а) на долю`;
 
-        const meatDate = meatDays ? addDaysIso(dateVal, meatDays) : 'нет';
-        const milkDate = milkDays ? addDaysIso(dateVal, milkDays) : 'нет';
+        const meatDate = meat ? addDaysIso(dateVal, meat) : 'нет';
+        const milkDate = milk ? addDaysIso(dateVal, milk) : 'нет';
         el('calc-drug-label').textContent = `${selectedDrug.name} · ${sp}`;
-        el('res-volume').textContent = summary;
+        el('res-volume').textContent = vol;
         el('res-route').textContent = `${r.route || 'в/м'} · интервал ${r.intervalHours || 0}ч`;
-        el('res-meat').textContent = `Мясо: ${meatDate} (${meatDays} дн.)`;
-        el('res-milk').textContent = `Молоко: ${milkDate} (${milkDays} дн.)`;
-        el('calc-log-preview').value = `[${dateVal}] ${sp} (${weight} кг) — ${selectedDrug.name} | ${r.indication || ''}\nДоза: ${summary} (${r.route || ''}) | Мясо: ${meatDate}, Молоко: ${milkDate}`;
+        el('res-meat').textContent = `Мясо: ${meatDate} (${meat} дн.)`;
+        el('res-milk').textContent = `Молоко: ${milkDate} (${milk} дн.)`;
+        el('calc-log-preview').value = `[${dateVal}] ${sp} (${w} кг) — ${selectedDrug.name} | ${r.indication || ''}\nДоза: ${vol} (${r.route || ''}) | Мясо: ${meatDate}, Молоко: ${milkDate}`;
       }
 
       el('drug-search').addEventListener('input', renderDrugs);
-      el('drug-category-select').addEventListener('change', (e) => { activeCategory = e.target.value; renderDrugs(); });
-      el('calc-species').addEventListener('change', syncRegimenOptions);
+      el('drug-category-select').addEventListener('change', (e) => setCategory(e.target.value));
+      document.querySelectorAll('[data-cat]').forEach((c) => c.addEventListener('click', () => setCategory(c.dataset.cat)));
+      el('calc-species').addEventListener('change', syncRegimens);
       el('calc-regimen').addEventListener('change', applyRegimen);
-      ['calc-date', 'calc-weight', 'calc-dose', 'calc-conc', 'calc-meat', 'calc-milk'].forEach((id) => el(id).addEventListener('input', () => calc()));
+      ['calc-date', 'calc-weight', 'calc-dose', 'calc-conc', 'calc-meat', 'calc-milk'].forEach((id) => el(id).addEventListener('input', () => calcDose()));
 
       el('toggle-add-drug').addEventListener('click', () => el('custom-drug-form').classList.toggle('hidden'));
       el('cancel-add-drug').addEventListener('click', () => el('custom-drug-form').classList.add('hidden'));
@@ -520,40 +667,150 @@
         initDrugs();
         e.target.reset();
         el('custom-drug-form').classList.add('hidden');
-        showToast('Режим сохранён в localStorage');
+        showToast('Режим сохранён');
       });
 
-      el('copy-dose-log').addEventListener('click', () => {
-        navigator.clipboard?.writeText(el('calc-log-preview').value);
-        showToast('Скопировано');
-      });
-      el('copy-an').addEventListener('click', () => {
-        navigator.clipboard?.writeText(`${el('an-id').value} | ${el('an-dx').value}\n${el('an-notes').value}`);
-        showToast('Анамнез скопирован');
-      });
-      el('export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ patients, checklist, customDrugs }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `vetdesk-backup-${todayIso()}.json`;
-        a.click();
+      el('copy-dose-log').addEventListener('click', () => copyText(el('calc-log-preview').value, 'Расчёт скопирован'));
+      el('send-dose-to-quicklog').addEventListener('click', () => {
+        const line = `${el('calc-date').value || todayIso()} | ${el('calc-species').value} ${el('calc-weight').value}кг | ${selectedDrug.name} ${el('res-volume').textContent} | Черновик`;
+        quickHistory = [line, ...quickHistory].slice(0, 30);
+        save(KEYS.quickLog, quickHistory);
+        renderQuickHistory();
+        setTab('checklist');
+        showToast('Добавлено в быстрый лог');
       });
 
-      el('patients-count-badge').textContent = String(patients.length);
-      el('sidebar-total').textContent = String(patients.length);
-      el('sidebar-quarantine').textContent = String(patients.filter((p) => p.status === 'quarantine').length);
-      el('patients-list').innerHTML = patients.map((p) => `<div class="p-3 rounded-xl bg-white/[0.03] border border-[var(--border)] flex justify-between"><span><b>${p.tag}</b> · ${p.species} — ${p.diagnosis}</span><span class="font-mono-num text-xs text-purple-200">${p.status}</span></div>`).join('');
+      // Anamnesis
+      const buildAn = () => [
+        `АНАМНЕЗ (${todayIso()})`,
+        `Вид: ${el('an-species').value} | ID: ${el('an-id').value} | Возраст/пол: ${el('an-age-sex').value}`,
+        `Ферма: ${el('an-owner').value} | Слизистые: ${el('an-mucous').value}`,
+        `Т: ${el('an-temp').value}°C | П: ${el('an-pulse').value} | Д: ${el('an-resp').value}`,
+        `Жалобы: ${el('an-complaints').value}`,
+        `Диагноз: ${el('an-dx').value} | План: ${el('an-plan').value}`,
+        `Сверено по инструкции: ${el('an-verified').checked ? 'ДА' : 'НЕТ'}`,
+      ].join('\n');
+      const syncAn = () => {
+        el('anamnesis-preview').textContent = buildAn();
+        const b = el('an-verify-badge');
+        b.textContent = el('an-verified').checked ? 'Сверено' : 'Не сверено';
+        b.className = el('an-verified').checked
+          ? 'text-xs font-mono-num px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/35'
+          : 'text-xs font-mono-num px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30';
+      };
+      ['an-species', 'an-id', 'an-age-sex', 'an-owner', 'an-mucous', 'an-temp', 'an-pulse', 'an-resp', 'an-complaints', 'an-dx', 'an-plan', 'an-verified'].forEach((id) => el(id).addEventListener('input', syncAn));
+      el('copy-an').addEventListener('click', () => copyText(buildAn(), 'Карточка скопирована'));
+      el('reset-an').addEventListener('click', () => { el('anamnesis-form').reset(); syncAn(); });
+      el('anamnesis-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        patients = [{
+          id: `p-${Date.now()}`,
+          tag: el('an-id').value.trim() || 'Без ID',
+          species: el('an-species').value,
+          diagnosis: el('an-dx').value.trim() || 'Уточняется',
+          drug: el('an-plan').value.trim() || 'По назначению',
+          status: 'treating',
+          controlDate: addDaysIso(todayIso(), 2),
+          notes: `Т ${el('an-temp').value}°C · ${el('an-verified').checked ? 'Сверено' : 'Не сверено'}`,
+        }, ...patients];
+        save(KEYS.patients, patients);
+        renderPatients();
+        setTab('patients');
+        showToast('Сохранено в учёт больных');
+      });
 
-      function renderChecklist() {
-        el('checklist-box').innerHTML = checklist.map((c, i) => `<label class="flex gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-[var(--border)] cursor-pointer"><input type="checkbox" ${c.done ? 'checked' : ''} data-i="${i}" class="accent-purple-500" /><span class="${c.done ? 'line-through text-[var(--muted)]' : ''}">${c.text}</span></label>`).join('');
-        el('checklist-box').querySelectorAll('input').forEach((cb) => cb.addEventListener('change', () => {
-          checklist[Number(cb.dataset.i)].done = cb.checked;
-          save(KEYS.checklist, checklist);
-          renderChecklist();
+      // Patients
+      el('qp-control').value = addDaysIso(todayIso(), 3);
+      function renderPatients() {
+        el('patients-count-badge').textContent = String(patients.length);
+        el('sidebar-total').textContent = String(patients.length);
+        el('sidebar-quarantine').textContent = String(patients.filter((p) => p.status === 'quarantine').length);
+        const q = el('patient-search').value.trim().toLowerCase();
+        const rows = patients.filter((p) => (activeStatus === 'all' || p.status === activeStatus) && (!q || `${p.tag} ${p.species} ${p.diagnosis} ${p.drug} ${p.notes}`.toLowerCase().includes(q)));
+        el('patients-tbody').innerHTML = rows.map((p) => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-3 px-3"><div class="font-semibold text-white">${escapeHtml(p.tag)}</div><div class="text-xs text-[var(--muted)] font-mono-num">${escapeHtml(p.species)}</div></td>
+            <td class="py-3 px-3"><div class="text-white">${escapeHtml(p.diagnosis)}</div><div class="text-xs text-purple-200/80">${escapeHtml(p.drug || '')}</div></td>
+            <td class="py-3 px-3"><select data-sid="${p.id}" class="glass-input !py-1.5 !px-2.5 text-xs w-auto status-${p.status}"><option value="treating" ${p.status === 'treating' ? 'selected' : ''}>На лечении</option><option value="quarantine" ${p.status === 'quarantine' ? 'selected' : ''}>Карантин</option><option value="discharged" ${p.status === 'discharged' ? 'selected' : ''}>Выписан</option></select></td>
+            <td class="py-3 px-3 font-mono-num text-xs text-[var(--muted)]">${escapeHtml(p.controlDate || '—')}</td>
+            <td class="py-3 px-3 text-right"><button type="button" data-del="${p.id}" class="text-xs px-2.5 py-1.5 rounded-lg border border-rose-400/30 text-rose-200 hover:bg-rose-500/15">Удалить</button></td>
+          </tr>`).join('') || '<tr><td colspan="5" class="py-6 text-center text-[var(--muted)]">Записей нет</td></tr>';
+        el('patients-tbody').querySelectorAll('[data-sid]').forEach((s) => s.addEventListener('change', () => {
+          patients = patients.map((x) => x.id === s.dataset.sid ? { ...x, status: s.value } : x);
+          save(KEYS.patients, patients); renderPatients(); showToast('Статус обновлён');
+        }));
+        el('patients-tbody').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+          patients = patients.filter((x) => x.id !== b.dataset.del);
+          save(KEYS.patients, patients); renderPatients(); showToast('Удалено');
         }));
       }
+      document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => {
+        activeStatus = b.dataset.status;
+        document.querySelectorAll('[data-status]').forEach((x) => x.classList.toggle('active', x === b));
+        renderPatients();
+      }));
+      el('patient-search').addEventListener('input', renderPatients);
+      el('quick-patient-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        patients = [{
+          id: `p-${Date.now()}`,
+          tag: el('qp-id').value.trim(),
+          species: el('qp-species').value,
+          diagnosis: el('qp-dx').value.trim(),
+          drug: 'По назначению',
+          status: 'treating',
+          controlDate: el('qp-control').value || todayIso(),
+          notes: '',
+        }, ...patients];
+        save(KEYS.patients, patients); e.target.reset(); el('qp-control').value = addDaysIso(todayIso(), 3);
+        renderPatients(); showToast('Пациент добавлен');
+      });
+      el('export-csv').addEventListener('click', () => {
+        const lines = [['ID', 'Вид', 'Диагноз', 'Препарат', 'Статус', 'Контроль'].join(';'), ...patients.map((p) => [p.tag, p.species, p.diagnosis, p.drug || '', STATUS_LABELS[p.status] || p.status, p.controlDate || ''].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';'))];
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `vetdesk-patients-${todayIso()}.csv`; a.click();
+        showToast('CSV скачан');
+      });
+      el('export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ patients, checklist, quickHistory, customDrugs }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `vetdesk-backup-${todayIso()}.json`; a.click();
+        showToast('JSON бэкап скачан');
+      });
+      el('import-json').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const d = JSON.parse(await f.text());
+          if (Array.isArray(d.patients)) { patients = d.patients; save(KEYS.patients, patients); }
+          if (Array.isArray(d.checklist)) { checklist = d.checklist; save(KEYS.checklist, checklist); }
+          if (Array.isArray(d.quickHistory)) { quickHistory = d.quickHistory; save(KEYS.quickLog, quickHistory); }
+          renderPatients(); renderChecklist(); renderQuickHistory(); showToast('Бэкап восстановлен');
+        } catch { showToast('Ошибка JSON'); }
+        e.target.value = '';
+      });
+
+      // Checklist & Quick Log
+      el('ql-date').value = todayIso();
+      function renderChecklist() {
+        el('checklist-box').innerHTML = checklist.map((c, i) => `<label class="flex gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-[var(--border)] cursor-pointer"><input type="checkbox" ${c.done ? 'checked' : ''} data-i="${i}" class="accent-purple-500" /><span class="${c.done ? 'line-through text-[var(--muted)]' : ''}">${escapeHtml(c.text)}</span></label>`).join('');
+        el('checklist-box').querySelectorAll('input').forEach((cb) => cb.addEventListener('change', () => {
+          checklist[Number(cb.dataset.i)].done = cb.checked; save(KEYS.checklist, checklist); renderChecklist();
+        }));
+      }
+      el('reset-checklist').addEventListener('click', () => { checklist = checklist.map((c) => ({ ...c, done: false })); save(KEYS.checklist, checklist); renderChecklist(); showToast('Сброшено'); });
+      const buildQl = () => `${el('ql-date').value || todayIso()} | ${el('ql-id').value.trim()} | ${el('ql-proc').value.trim()} | ${el('ql-status').value}`;
+      function renderQuickHistory() {
+        el('ql-history').innerHTML = quickHistory.map((line) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/35 border border-white/[0.07] text-xs font-mono-num"><span class="truncate">${escapeHtml(line)}</span><button type="button" data-copy="${escapeHtml(line)}" class="px-2 py-1 rounded bg-white/10">Коп.</button></div>`).join('');
+        el('ql-history').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copy)));
+      }
+      el('ql-copy').addEventListener('click', () => copyText(buildQl(), 'Строка скопирована'));
+      el('ql-add').addEventListener('click', () => { quickHistory = [buildQl(), ...quickHistory].slice(0, 30); save(KEYS.quickLog, quickHistory); renderQuickHistory(); showToast('Сохранено'); });
+
+      syncAn();
+      renderPatients();
       renderChecklist();
+      renderQuickHistory();
       initDrugs();
+      setTab(load(KEYS.activeTab, 'dose'));
     })();
   </script>
 </body>
