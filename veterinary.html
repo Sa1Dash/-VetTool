@@ -67,10 +67,13 @@
       backdrop-filter: blur(14px) saturate(135%);
       -webkit-backdrop-filter: blur(14px) saturate(135%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(4, 2, 10, 0.45);
+      min-width: 0;
     }
 
     .glass-input {
       width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       background: rgba(9, 7, 16, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -89,6 +92,63 @@
 
     .glass-input::placeholder {
       color: rgba(184, 176, 204, 0.55);
+    }
+
+    /* Fix for VetDose layout & Параметры расчёта */
+    .dose-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
+      gap: 20px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .field-row,
+    .field-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 1024px) {
+      .dose-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .field-row,
+      .field-pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .nav-btn {
@@ -320,163 +380,160 @@
 
       <!-- ВКЛАДКА 1: VetDose & Withdrawal -->
       <section id="tab-dose" class="tab-panel space-y-5" role="tabpanel">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <!-- Левая колонка: поиск препаратов и параметры -->
-          <div class="xl:col-span-7 space-y-5">
-            <div class="glass-panel rounded-2xl p-5 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <h2 class="font-display font-semibold text-base">Справочник препаратов</h2>
-                  <span id="drug-count-badge" class="font-mono-num text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-100">57</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs text-purple-200/80 hidden sm:inline">Справочно · проверьте по инструкции</span>
-                  <button id="toggle-add-drug" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">+ Свой препарат</button>
-                </div>
+        <div class="dose-layout">
+          <!-- Левая колонка: справочник препаратов -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <h2 class="font-display font-semibold text-base">Справочник препаратов</h2>
+                <span id="drug-count-badge" class="font-mono-num text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-100">57</span>
               </div>
-
-              <!-- Форма добавления своего препарата (скрыта по умолчанию) -->
-              <form id="custom-drug-form" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-purple-500/[0.08] border border-purple-400/25">
-                <input id="cd-name" type="text" required placeholder="Название препарата" class="glass-input !py-2 text-xs sm:col-span-2" />
-                <select id="cd-category" class="glass-input !py-2 text-xs">
-                  <option value="Антибиотики">Антибиотики</option>
-                  <option value="Противопаразитарные">Противопаразитарные</option>
-                  <option value="НПВС и анальгетики">НПВС и анальгетики</option>
-                  <option value="Гормоны и воспроизводство">Гормоны и воспроизводство</option>
-                  <option value="Витамины и метаболические">Витамины и метаболические</option>
-                  <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
-                </select>
-                <input id="cd-route" type="text" placeholder="Путь (в/м, п/к, в/в)" value="в/м" class="glass-input !py-2 text-xs" />
-                <input id="cd-dose" type="number" step="0.001" required placeholder="Доза (мг/кг)" class="glass-input !py-2 text-xs font-mono-num" />
-                <input id="cd-conc" type="number" step="0.01" required placeholder="Концентрация (мг/мл)" class="glass-input !py-2 text-xs font-mono-num" />
-                <input id="cd-meat" type="number" min="0" value="0" placeholder="Мясо (дн.)" class="glass-input !py-2 text-xs font-mono-num" />
-                <input id="cd-milk" type="number" min="0" value="0" placeholder="Молоко (дн.)" class="glass-input !py-2 text-xs font-mono-num" />
-                <div class="sm:col-span-2 flex justify-end gap-2">
-                  <button id="cancel-add-drug" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">Отмена</button>
-                  <button type="submit" class="btn-primary !py-1.5 !px-3 text-xs">Сохранить в базу</button>
-                </div>
-              </form>
-
-              <div class="flex flex-col sm:flex-row gap-2.5">
-                <input id="drug-search" type="search" class="glass-input" placeholder="Поиск по названию, ДВ, виду или показанию..." />
-                <select id="drug-category-select" class="glass-input sm:w-56 shrink-0" aria-label="Категория препаратов">
-                  <option value="all">Все категории</option>
-                  <option value="Антибиотики">Антибиотики</option>
-                  <option value="Противопаразитарные">Противопаразитарные</option>
-                  <option value="НПВС и анальгетики">НПВС и анальгетики</option>
-                  <option value="Гормоны и воспроизводство">Гормоны и воспроизводство</option>
-                  <option value="Витамины и метаболические">Витамины и метаболические</option>
-                  <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
-                </select>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-purple-200/80 hidden sm:inline">Справочно · проверьте по инструкции</span>
+                <button id="toggle-add-drug" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">+ Свой препарат</button>
               </div>
-
-              <div id="drug-category-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Быстрый фильтр по категориям">
-                <button type="button" class="chip active !py-1 !px-2.5 text-xs" data-drug-cat="all">Все</button>
-                <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Антибиотики">Антибиотики</button>
-                <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Противопаразитарные">Паразитарные</button>
-                <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="НПВС и анальгетики">НПВС</button>
-                <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Гормоны и воспроизводство">Гормоны</button>
-                <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Витамины и метаболические">Витамины</button>
-                <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Спазмолитики и прочие">Прочие</button>
-              </div>
-
-              <div id="drug-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
             </div>
 
-              <input id="drug-search" type="search" class="glass-input" placeholder="Поиск по названию, ДВ или показанию (напр. мелоксикам, 20%, мастит)..." />
+            <!-- Форма добавления своего препарата (скрыта по умолчанию) -->
+            <form id="custom-drug-form" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-purple-500/[0.08] border border-purple-400/25">
+              <input id="cd-name" type="text" required placeholder="Название препарата" class="glass-input !py-2 text-xs sm:col-span-2" />
+              <select id="cd-category" class="glass-input !py-2 text-xs">
+                <option value="Антибиотики">Антибиотики</option>
+                <option value="Противопаразитарные">Противопаразитарные</option>
+                <option value="НПВС и анальгетики">НПВС и анальгетики</option>
+                <option value="Гормоны и воспроизводство">Гормоны и воспроизводство</option>
+                <option value="Витамины и метаболические">Витамины и метаболические</option>
+                <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
+              </select>
+              <input id="cd-route" type="text" placeholder="Путь (в/м, п/к, в/в)" value="в/м" class="glass-input !py-2 text-xs" />
+              <input id="cd-dose" type="number" step="0.001" required placeholder="Доза (мг/кг)" class="glass-input !py-2 text-xs font-mono-num" />
+              <input id="cd-conc" type="number" step="0.01" required placeholder="Концентрация (мг/мл)" class="glass-input !py-2 text-xs font-mono-num" />
+              <input id="cd-meat" type="number" min="0" value="0" placeholder="Мясо (дн.)" class="glass-input !py-2 text-xs font-mono-num" />
+              <input id="cd-milk" type="number" min="0" value="0" placeholder="Молоко (дн.)" class="glass-input !py-2 text-xs font-mono-num" />
+              <div class="sm:col-span-2 flex justify-end gap-2">
+                <button id="cancel-add-drug" type="button" class="btn-secondary !py-1.5 !px-3 text-xs">Отмена</button>
+                <button type="submit" class="btn-primary !py-1.5 !px-3 text-xs">Сохранить в базу</button>
+              </div>
+            </form>
 
-              <div id="drug-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="drug-search" type="search" class="glass-input" placeholder="Поиск по названию, ДВ, виду или показанию..." />
+              <select id="drug-category-select" class="glass-input sm:w-56 shrink-0" aria-label="Категория препаратов">
+                <option value="all">Все категории</option>
+                <option value="Антибиотики">Антибиотики</option>
+                <option value="Противопаразитарные">Противопаразитарные</option>
+                <option value="НПВС и анальгетики">НПВС и анальгетики</option>
+                <option value="Гормоны и воспроизводство">Гормоны и воспроизводство</option>
+                <option value="Витамины и метаболические">Витамины и метаболические</option>
+                <option value="Спазмолитики и прочие">Спазмолитики и прочие</option>
+              </select>
             </div>
 
+            <div id="drug-category-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Быстрый фильтр по категориям">
+              <button type="button" class="chip active !py-1 !px-2.5 text-xs" data-drug-cat="all">Все</button>
+              <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Антибиотики">Антибиотики</button>
+              <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Противопаразитарные">Паразитарные</button>
+              <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="НПВС и анальгетики">НПВС</button>
+              <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Гормоны и воспроизводство">Гормоны</button>
+              <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Витамины и метаболические">Витамины</button>
+              <button type="button" class="chip !py-1 !px-2.5 text-xs" data-drug-cat="Спазмолитики и прочие">Прочие</button>
+            </div>
+
+            <div id="drug-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+
+          <!-- Правая колонка: параметры расчёта и результат -->
+          <div class="space-y-5 min-w-0">
             <div class="glass-panel rounded-2xl p-5 space-y-4">
               <h2 class="font-display font-semibold text-base">Параметры расчёта</h2>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-species">Вид животного</label>
-                  <select id="calc-species" class="glass-input">
-                    <option value="КРС">КРС</option>
-                    <option value="МРС">МРС</option>
-                    <option value="Свиньи">Свиньи</option>
-                    <option value="Лошади">Лошади</option>
-                    <option value="Собаки/Кошки">Собаки/Кошки</option>
-                  </select>
+              <div class="params-grid">
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-species">Вид животного</label>
+                    <select id="calc-species" class="glass-input">
+                      <option value="КРС">КРС</option>
+                      <option value="МРС">МРС</option>
+                      <option value="Свиньи">Свиньи</option>
+                      <option value="Лошади">Лошади</option>
+                      <option value="Собаки/Кошки">Собаки/Кошки</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-date">Дата обработки</label>
+                    <input id="calc-date" type="date" class="glass-input font-mono-num" />
+                  </div>
                 </div>
 
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-date">Дата обработки</label>
-                  <input id="calc-date" type="date" class="glass-input font-mono-num" />
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-weight">Масса (кг)</label>
+                    <input id="calc-weight" type="number" min="0.1" step="0.5" value="480" class="glass-input font-mono-num" />
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-dose">Доза (мг/кг)</label>
+                    <input id="calc-dose" type="number" min="0.01" step="0.1" value="15" class="glass-input font-mono-num" />
+                  </div>
                 </div>
 
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-weight">Масса животного (кг)</label>
-                  <input id="calc-weight" type="number" min="0.1" step="0.5" value="480" class="glass-input font-mono-num" />
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-conc">Концентрация (мг/мл)</label>
+                    <input id="calc-conc" type="number" min="0.1" step="1" value="150" class="glass-input font-mono-num" />
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-bottle">Флакон (мл)</label>
+                    <input id="calc-bottle" type="number" min="1" step="1" value="100" class="glass-input font-mono-num" />
+                  </div>
                 </div>
 
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-dose">Доза (мг/кг)</label>
-                  <input id="calc-dose" type="number" min="0.01" step="0.1" value="15" class="glass-input font-mono-num" />
-                </div>
-
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-conc">Концентрация (мг/мл)</label>
-                  <input id="calc-conc" type="number" min="0.1" step="1" value="150" class="glass-input font-mono-num" />
-                </div>
-
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-bottle">Объём флакона (мл)</label>
-                  <input id="calc-bottle" type="number" min="1" step="1" value="100" class="glass-input font-mono-num" />
-                </div>
-
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-meat">Карантин: мясо (дней)</label>
-                  <input id="calc-meat" type="number" min="0" step="1" value="14" class="glass-input font-mono-num" />
-                </div>
-
-                <div>
-                  <label class="block text-xs text-[var(--muted)] mb-1.5" for="calc-milk">Карантин: молоко (дней, 0 — нет)</label>
-                  <input id="calc-milk" type="number" min="0" step="1" value="4" class="glass-input font-mono-num" />
+                <div class="field-row">
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-meat">Карантин: мясо (дн.)</label>
+                    <input id="calc-meat" type="number" min="0" step="1" value="14" class="glass-input font-mono-num" />
+                  </div>
+                  <div class="field">
+                    <label class="text-xs text-[var(--muted)]" for="calc-milk">Карантин: молоко (дн.)</label>
+                    <input id="calc-milk" type="number" min="0" step="1" value="4" class="glass-input font-mono-num" />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Правая колонка: расчёты в реальном времени и экспорт -->
-          <div class="xl:col-span-5 space-y-5">
             <div class="glass-panel rounded-2xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <h2 class="font-display font-semibold text-base">Результат расчёта</h2>
-                <span id="calc-drug-label" class="text-xs font-mono-num text-purple-200">Амоксициллин 15% LA</span>
+                <span id="calc-drug-label" class="text-xs font-mono-num text-purple-200 truncate">Амоксициллин 15% LA</span>
               </div>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div class="rounded-xl p-3.5 bg-purple-500/12 border border-purple-400/25">
+              <div class="field-pair">
+                <div class="rounded-xl p-3.5 bg-purple-500/12 border border-purple-400/25 min-w-0">
                   <div class="text-xs text-[var(--muted)]">Точная доза</div>
                   <div id="res-ml" class="font-mono-num text-2xl font-bold text-white mt-1">0.0 мл</div>
                   <div id="res-mg" class="font-mono-num text-[11px] text-purple-200/80 mt-0.5">0 мг всего</div>
                 </div>
 
-                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)]">
+                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)] min-w-0">
                   <div class="text-xs text-[var(--muted)]">Доз во флаконе</div>
                   <div id="res-doses" class="font-mono-num text-2xl font-bold text-white mt-1">0</div>
                   <div id="res-remain" class="font-mono-num text-[11px] text-[var(--muted)] mt-0.5">Остаток: 0.0 мл</div>
                 </div>
 
-                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)]">
+                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)] min-w-0">
                   <div class="text-xs text-[var(--muted)]">Ограничение: мясо</div>
                   <div id="res-meat-date" class="font-mono-num text-base font-semibold text-amber-200 mt-1">—</div>
                   <div id="res-meat-days" class="text-[11px] text-[var(--muted)] mt-0.5">0 дн.</div>
                 </div>
 
-                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)]">
+                <div class="rounded-xl p-3.5 bg-white/[0.04] border border-[var(--border)] min-w-0">
                   <div class="text-xs text-[var(--muted)]">Ограничение: молоко</div>
                   <div id="res-milk-date" class="font-mono-num text-base font-semibold text-teal-200 mt-1">—</div>
                   <div id="res-milk-days" class="text-[11px] text-[var(--muted)] mt-0.5">0 дн.</div>
                 </div>
               </div>
 
-              <div class="space-y-2">
-                <div class="text-xs text-[var(--muted)]">Строка для журнала обработок</div>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="calc-log-preview">Строка для журнала обработок</label>
                 <textarea id="calc-log-preview" rows="5" readonly class="glass-input font-mono-num text-xs leading-relaxed"></textarea>
               </div>
 
@@ -496,8 +553,8 @@
             <h2 class="font-display font-semibold text-base">Конструктор клинической карточки</h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-species">Вид</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-species">Вид</label>
                 <select id="an-species" class="glass-input">
                   <option value="КРС">КРС</option>
                   <option value="МРС">МРС</option>
@@ -506,23 +563,23 @@
                   <option value="Собаки/Кошки">Собаки/Кошки</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-id">Номер / бирка / кличка</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-id">Номер / бирка / кличка</label>
                 <input id="an-id" type="text" class="glass-input" value="RU-4082 (Зорька)" required />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-age-sex">Возраст / пол</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-age-sex">Возраст / пол</label>
                 <input id="an-age-sex" type="text" class="glass-input" value="4 года, самка" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-owner">Владелец / ферма / группа</label>
+            <div class="field-row">
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-owner">Владелец / ферма / группа</label>
                 <input id="an-owner" type="text" class="glass-input" value="МТФ №2, секция лактации" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-mucous">Слизистые оболочки</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-mucous">Слизистые оболочки</label>
                 <select id="an-mucous" class="glass-input">
                   <option value="бледно-розовые, влажные">бледно-розовые, влажные</option>
                   <option value="гиперемированы">гиперемированы</option>
@@ -533,33 +590,33 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3.5">
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-temp">Т (°C)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-temp">Т (°C)</label>
                 <input id="an-temp" type="number" step="0.1" value="39.8" class="glass-input font-mono-num" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-pulse">Пульс (уд/мин)</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-pulse">Пульс (уд/мин)</label>
                 <input id="an-pulse" type="number" value="84" class="glass-input font-mono-num" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-resp">Дыхание (дых/мин)</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-resp">Дыхание (дых/мин)</label>
                 <input id="an-resp" type="number" value="32" class="glass-input font-mono-num" />
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-complaints">Жалобы и анамнез жизни</label>
+            <div class="field">
+              <label class="text-xs text-[var(--muted)]" for="an-complaints">Жалобы и анамнез жизни</label>
               <textarea id="an-complaints" rows="2" class="glass-input">Снижение удоя за 2 суток, отказ от концентратов, при пальпации вымени — локальный отёк задней доли.</textarea>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-dx">Предварительный диагноз</label>
+            <div class="field-row">
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-dx">Предварительный диагноз</label>
                 <input id="an-dx" type="text" class="glass-input" value="Острый катаральный мастит (предв.)" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1.5" for="an-plan">План лечения / назначение</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="an-plan">План лечения / назначение</label>
                 <input id="an-plan" type="text" class="glass-input" value="Амоксициллин 15% LA в/м, мелоксикам, частое сдаивание" />
               </div>
             </div>
@@ -657,21 +714,23 @@
 
           <div class="xl:col-span-6 glass-panel rounded-2xl p-5 space-y-4">
             <h2 class="font-display font-semibold text-base">Быстрый лог обработок</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1" for="ql-date">Дата</label>
+            <div class="field-row">
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="ql-date">Дата</label>
                 <input id="ql-date" type="date" class="glass-input font-mono-num" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1" for="ql-id">ID / группа</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="ql-id">ID / группа</label>
                 <input id="ql-id" type="text" class="glass-input" value="МТФ-2 #4082" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1" for="ql-proc">Препарат / процедура</label>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="ql-proc">Препарат / процедура</label>
                 <input id="ql-proc" type="text" class="glass-input" value="Амоксициллин 15% LA 48 мл в/м" />
               </div>
-              <div>
-                <label class="block text-xs text-[var(--muted)] mb-1" for="ql-status">Статус</label>
+              <div class="field">
+                <label class="text-xs text-[var(--muted)]" for="ql-status">Статус</label>
                 <select id="ql-status" class="glass-input">
                   <option value="Выполнено">Выполнено</option>
                   <option value="На контроле">На контроле</option>
